@@ -1,0 +1,1666 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Ledger — offline farm record &amp; reporting app</title>
+<meta name="description" content="Offline farm records, cycle tracking, growth comparison, spreadsheet &amp; PowerPoint export. No internet needed.">
+<style>
+/* ============================================================
+   CSS — mobile-first, warm farm palette. Edit the :root tokens
+   to re-theme the whole app in one place.
+   ============================================================ */
+:root {
+  --bg: #f6f4ef;        /* app background — warm paper */
+  --panel: #ffffff;      /* card/panel background */
+  --ink: #26332a;        /* main text — deep green ink */
+  --muted: #6b7a6f;      /* secondary text */
+  --line: #e4e1d8;       /* borders/dividers */
+  --accent: #3d6b4f;     /* farm green — buttons/links */
+  --accent-ink: #ffffff;
+  --accent-2: #d9822b;   /* harvest orange — highlights */
+  --pos: #2f9e63;        /* positive numbers */
+  --neg: #c94f4f;        /* negative numbers */
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(38,51,42,.06), 0 8px 24px rgba(38,51,42,.07);
+  font-size: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+  background: var(--bg); color: var(--ink);
+  min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .kpi-value, .nav-btn, .btn { font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans SC", sans-serif; }
+h1 { font-size: 1.7rem; margin: 0 0 .2rem; }
+h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+p { margin: .3rem 0; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: .6rem;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  padding: .55rem .9rem;
+}
+.brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.brand .logo { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: .9rem; }
+.nav { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
+.nav-btn {
+  border: 1px solid transparent; background: none; color: var(--ink);
+  padding: .42rem .8rem; border-radius: 999px; cursor: pointer; font-size: .92rem;
+}
+.nav-btn:hover { background: #efece3; }
+.nav-btn.active { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- layout ---------- */
+main { max-width: 1060px; margin: 0 auto; padding: 1.1rem .9rem 4rem; }
+.view { display: none; }
+.view.active { display: block; animation: fadein .25s ease; }  /* page transition — remove to jump instantly */
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .view.active { animation: none; } }
+
+.page-head { margin: .4rem 0 1rem; }
+.page-head .sub { color: var(--muted); font-size: .92rem; margin: .2rem 0 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.1rem; margin: 0 0 1rem; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.sub { color: var(--muted); font-size: .88rem; }
+
+/* ---------- KPI cards ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; margin: 0 0 1rem; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: .8rem .9rem; }
+.kpi-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .3rem; }
+.kpi-value { font-size: 1.25rem; font-weight: 700; }
+.kpi-value.pos, .pos { color: var(--pos); }
+.kpi-value.neg, .neg { color: var(--neg); }
+.kpi-grid.sm .kpi-value { font-size: 1.05rem; }
+
+/* ---------- cycle cards ---------- */
+.cycle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .8rem; margin-bottom: .8rem; }
+.cycle-card { display: flex; flex-direction: column; gap: .5rem; }
+.cycle-card h3 { margin: 0; font-size: 1.02rem; }
+.cycle-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.cycle-meta { color: var(--muted); font-size: .84rem; }
+.cycle-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; border-top: 1px dashed var(--line); padding-top: .6rem; }
+.cycle-nums span { display: block; font-size: .68rem; text-transform: uppercase; color: var(--muted); }
+.cycle-nums b { font-size: .95rem; }
+.cycle-actions { display: flex; gap: .5rem; margin-top: auto; }
+.badge { font-family: "Segoe UI", system-ui, sans-serif; font-size: .68rem; padding: .16rem .55rem; border-radius: 999px; background: #ece9df; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+.badge.completed { background: #e2f2e8; color: var(--pos); }
+.badge.active { background: #fdeedd; color: var(--accent-2); }
+.badge.planned { background: #e7ecfd; color: #4263eb; }
+.badge.income, .badge.harvest { background: #e2f2e8; color: var(--pos); }
+.badge.expense { background: #fcebe8; color: var(--neg); }
+.badge.activity { background: #ece9df; color: var(--muted); }
+
+/* ---------- buttons ---------- */
+.btn {
+  font-size: .95rem; padding: .55rem 1.05rem; border-radius: 999px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(61,107,79,.28); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.danger { background: var(--neg); border-color: var(--neg); color: #fff; }
+.btn.sm { font-size: .82rem; padding: .35rem .8rem; }
+.btn.wide { width: 100%; max-width: 340px; margin-top: .2rem; }
+.btn-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .6rem; }
+.icon { border: none; background: none; cursor: pointer; font-size: 1rem; padding: .3rem .45rem; border-radius: 8px; color: var(--muted); }
+.icon:hover { background: #efece3; color: var(--ink); }
+.icon.danger:hover { background: #fcebe8; color: var(--neg); }
+
+/* export bar on dashboard */
+.export-bar { display: flex; gap: .6rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.export-bar .btn { background: var(--ink); border-color: var(--ink); }
+.export-bar .btn.alt { background: var(--accent-2); border-color: var(--accent-2); }
+
+/* ---------- tables ---------- */
+.tbl-wrap { overflow-x: auto; }   /* wide tables scroll sideways, page stays put */
+.tbl { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.tbl th { text-align: left; font-family: "Segoe UI", system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 2px solid var(--line); padding: .45rem .5rem; white-space: nowrap; }
+.tbl td { border-bottom: 1px solid var(--line); padding: .5rem; vertical-align: top; }
+.tbl td.r, .tbl th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl td.detail { color: #4c5a50; font-size: .86rem; max-width: 340px; }
+.tbl .nowrap { white-space: nowrap; }
+.tbl tr:hover td { background: #faf8f2; }
+
+/* ---------- charts ---------- */
+canvas.chart { width: 100%; display: block; }
+
+/* ---------- progress bar ---------- */
+.bar { height: 12px; border-radius: 999px; background: #e9e6dc; overflow: hidden; margin: .5rem 0 .3rem; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #6fae8c); border-radius: 999px; transition: width .5s ease; }
+.bar-fill.full { background: var(--pos); }
+
+/* ---------- forms & modal ---------- */
+.form { display: flex; flex-direction: column; gap: .75rem; }
+.form label { display: flex; flex-direction: column; gap: .28rem; font-size: .85rem; color: var(--muted); font-family: "Segoe UI", system-ui, sans-serif; }
+.form input, .form select, .form textarea {
+  font: inherit; font-size: .95rem; padding: .5rem .65rem; border: 1px solid var(--line);
+  border-radius: 10px; background: #fdfcf9; color: var(--ink);
+}
+.form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.form-row > label { min-width: 0; }
+
+.modal { position: fixed; inset: 0; background: rgba(30,40,33,.45); display: none; z-index: 90; padding: 1rem; }
+.modal.open { display: grid; place-items: center; }
+.modal-box { background: var(--panel); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(0,0,0,.25); max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 1.2rem 1.3rem; }
+.modal-box h2 { margin-top: 0; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 1.2rem; transform: translate(-50%, 20px);
+  background: var(--ink); color: #fff; padding: .6rem 1.1rem; border-radius: 999px;
+  font-family: "Segoe UI", system-ui, sans-serif; font-size: .88rem; opacity: 0; transition: all .25s ease; z-index: 99;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.ok { background: var(--pos); }
+
+.danger-zone { border-color: #ecc7c2; }
+.danger-zone h2 { color: var(--neg); }
+
+footer {
+  text-align: center; color: var(--muted); font-size: .8rem; padding: 1.2rem 0 2rem;
+  display: flex; flex-direction: column; gap: .35rem; align-items: center;
+}
+footer .dw33py { font-size: .85rem; }
+footer .dw33py a { color: var(--accent); text-decoration: none; font-weight: 600; letter-spacing: .02em; }
+footer .dw33py a:hover { text-decoration: underline; }
+
+/* ---------- passcode gate ---------- */
+.gate {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;   /* full-screen overlay */
+  background: radial-gradient(circle at 50% 30%, #2c3d2f, #1c261d);
+  padding: 1rem;
+}
+.gate-card {
+  background: #fdfcf8; border-radius: 18px; padding: 2rem 1.8rem; max-width: 380px; width: 100%;
+  box-shadow: 0 30px 80px rgba(0,0,0,.4); text-align: center;
+  display: flex; flex-direction: column; gap: .7rem; align-items: center;
+}
+.gate-logo {
+  width: 52px; height: 52px; border-radius: 14px; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-size: 1.6rem; font-weight: 700;
+}
+.gate-card h1 { margin: 0; }
+.gate-card .form { width: 100%; margin-top: .4rem; }
+.gate-card input { text-align: center; letter-spacing: .2em; }
+.gate-hint { max-width: 300px; margin: .3rem 0 0; }
+@media (max-width: 640px) { .gate-card { padding: 1.6rem 1.2rem; } }
+
+/* ---------- phones: single column, bigger touch targets ---------- */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; padding: .5rem .7rem; }
+  .nav { order: 3; width: 100%; margin-left: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .nav-btn { padding: .5rem .85rem; }
+  .form-row { grid-template-columns: 1fr; }
+  .cycle-nums { grid-template-columns: repeat(3, 1fr); }
+  .tbl td.detail { max-width: 180px; }
+  h1 { font-size: 1.4rem; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">β</span>Farm Ledger</div>
+  <nav class="nav" id="mainNav">
+    <button class="nav-btn" data-view="dashboard">Dashboard</button>
+    <button class="nav-btn" data-view="ledger">Ledger</button>
+    <button class="nav-btn" data-view="growth">Growth</button>
+    <button class="nav-btn active" data-view="settings">Settings</button>
+  </nav>
+</header>
+<main id="app">
+  <section class="view" id="view-dashboard"><div class="page-head"><h1>Dashboard</h1><p class="sub">Isinya Onion Venture · Isinya, Kajiado County · 1 acre · records updated Dec 2, 2026</p></div><div class="export-bar"><button class="btn" id="btnExportXLSX" type="button">⇩ Spreadsheet (.xlsx)</button><button class="btn alt" id="btnExportPPTX" type="button">⇩ PowerPoint (.pptx)</button></div><div class="kpi-grid"><div class="kpi pos"><div class="kpi-label">Total income</div><div class="kpi-value">KES 1,420,000</div></div><div class="kpi neg"><div class="kpi-label">Total spending</div><div class="kpi-value">KES 1,643,480</div></div><div class="kpi neg"><div class="kpi-label">Net position</div><div class="kpi-value">−KES 223,480</div></div><div class="kpi"><div class="kpi-label">Harvest to date</div><div class="kpi-value">25,000 kg</div></div></div><div class="panel"><h2>Growth across cycles</h2><p class="sub">Income, spending and net result for each production cycle. Green bars above the line mean growth over the previous cycle.</p><canvas class="chart" height="260" width="600"></canvas></div><div class="cycle-grid"><div class="card cycle-card">
+      <div class="cycle-top"><h3>Cycle 1 · Aug–Nov (baseline price)</h3><span class="badge completed">completed</span></div>
+      <div class="cycle-meta">Onions (F1 hybrid) · Aug 1, 2025 → Nov 30, 2025 · 1 ac</div>
+      <div class="cycle-nums">
+        <div><span>Income</span><b class="pos">KES 1,020,000</b></div>
+        <div><span>Spending</span><b class="neg">KES 1,198,480</b></div>
+        <div><span>Net</span><b class="neg">−KES 178,480</b></div>
+      </div>
+      <div class="cycle-actions">
+        <button class="btn sm" data-open-cycle="cyc_isinya_1">Open ledger</button>
+        <button class="btn sm ghost" data-edit-cycle="cyc_isinya_1">Edit</button>
+      </div></div><div class="card cycle-card">
+      <div class="cycle-top"><h3>Cycle 2 · Apr–Jul (conservative price)</h3><span class="badge planned">planned</span></div>
+      <div class="cycle-meta">Onions (F1 hybrid) · Apr 1, 2026 → Jul 30, 2026 · 1 ac</div>
+      <div class="cycle-nums">
+        <div><span>Income</span><b class="pos">KES 400,000</b></div>
+        <div><span>Spending</span><b class="neg">KES 445,000</b></div>
+        <div><span>Net</span><b class="neg">−KES 45,000</b></div>
+      </div>
+      <div class="cycle-actions">
+        <button class="btn sm" data-open-cycle="cyc_isinya_2">Open ledger</button>
+        <button class="btn sm ghost" data-edit-cycle="cyc_isinya_2">Edit</button>
+      </div></div><button class="btn wide">+ Add a production cycle</button></div></section>
+  <section class="view" id="view-ledger"><div class="page-head"><h1>Cycle 1 · Aug–Nov (baseline price)</h1><p class="sub">Onions (F1 hybrid) · Aug 1, 2025 → Nov 30, 2025 · target 17,000 kg · completed</p></div><div class="panel"><h2>Yield vs target</h2>
+    <div class="bar"><div class="bar-fill full" style="width:100%"></div></div>
+    <p class="sub">17,000 kg harvested of 17,000 kg target · 100%</p></div><div class="kpi-grid sm"><div class="kpi"><div class="kpi-label">Income</div><div class="kpi-value">KES 1,020,000</div></div><div class="kpi"><div class="kpi-label">Spending</div><div class="kpi-value">KES 1,198,480</div></div><div class="kpi"><div class="kpi-label">Net</div><div class="kpi-value">−KES 178,480</div></div><div class="kpi"><div class="kpi-label">Avg price/kg</div><div class="kpi-value">KES 60</div></div><div class="kpi"><div class="kpi-label">kg/acre</div><div class="kpi-value">17,000</div></div></div><div class="panel"><div class="panel-head"><h2>Ledger entries</h2><button class="btn sm">+ New entry</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Detail</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th><th></th></tr></thead><tbody><tr>
+        <td class="nowrap">Nov 28, 2025</td>
+        <td><span class="badge pos">harvest</span></td>
+        <td>Harvest</td>
+        <td class="detail">Bulb onions sold to wholesaler</td>
+        <td class="r">17,000 kg</td>
+        <td class="r">KES 60</td>
+        <td class="r"><b>KES 1,020,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk93k04" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk93k04" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Sep 10, 2025</td>
+        <td><span class="badge act">activity</span></td>
+        <td>IPM check</td>
+        <td class="detail">Thrips scouting — below spray threshold</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>—</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkt4hyk" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkt4hyk" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Aug 15, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Pest &amp; disease control</td>
+        <td class="detail">Thrips &amp; moisture-driven fungal diseases</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 22,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkxvm45" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkxvm45" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Aug 5, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Labor</td>
+        <td class="detail">Weeding, tending, harvesting (5-month cycle)</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 45,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkfwpbn" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkfwpbn" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Aug 2, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Seeds (F1 hybrid)</td>
+        <td class="detail">Red Coach F1 / Malbec F1 / Neptune F1 / Red Passion F1</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 28,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk4jztx" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk4jztx" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Aug 2, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Transport</td>
+        <td class="detail">Farm supervision, twice a week, full season</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 300,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk84oer" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk84oer" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Aug 2, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Contingency</td>
+        <td class="detail">Tools, repairs, consultation buffer</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 50,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkx0kea" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkx0kea" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Aug 1, 2025</td>
+        <td><span class="badge act">activity</span></td>
+        <td>Transplanting</td>
+        <td class="detail">Nursery seedlings transplanted, 80–85% germination achieved</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>—</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk4ms4w" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk4ms4w" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Jul 21, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Tank</td>
+        <td class="detail">Storage tank (optional item)</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 70,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkyrlx0" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkyrlx0" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Jul 21, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Soil sampling</td>
+        <td class="detail">Nutrient &amp; pH analysis</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 13,130</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkvedp5" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkvedp5" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Jul 20, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Drip irrigation system</td>
+        <td class="detail">Full drip system, 1 acre</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 645,350</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkke7n01" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkke7n01" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap">Jul 20, 2025</td>
+        <td><span class="badge neg">expense</span></td>
+        <td>Pump</td>
+        <td class="detail">Water pump (optional item)</td>
+        <td class="r"></td>
+        <td class="r"></td>
+        <td class="r"><b>KES 25,000</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk06goc" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk06goc" title="Delete entry">✕</button></td></tr></tbody></table></div></div><div class="panel"><h2>Where the money went</h2><canvas class="chart" height="240" width="600"></canvas></div></section>
+  <section class="view" id="view-growth"><div class="page-head"><h1>Growth &amp; comparison</h1><p class="sub">Cycle-on-cycle performance — every metric side by side with the change from the previous cycle.</p></div><div class="panel"><h2>Cycle-on-cycle</h2><div class="tbl-wrap"><table class="tbl compare"><thead><tr><th>Metric</th><th>Cycle 1 · Aug–Nov (baseline price)</th><th>Cycle 2 · Apr–Jul (conservative price)</th><th>Change (latest vs prev)</th></tr></thead><tbody><tr><td><b>Income</b></td><td class="r">KES 1,020,000</td><td class="r">KES 400,000</td><td class="r neg">▼ KES 620,000</td></tr><tr><td><b>Spending</b></td><td class="r">KES 1,198,480</td><td class="r">KES 445,000</td><td class="r pos">▼ KES 753,480</td></tr><tr><td><b>Net profit</b></td><td class="r">−KES 178,480</td><td class="r">−KES 45,000</td><td class="r pos">▲ KES 133,480</td></tr><tr><td><b>Harvest (kg)</b></td><td class="r">17,000</td><td class="r">8,000</td><td class="r neg">▼ 9,000</td></tr><tr><td><b>Avg price/kg</b></td><td class="r">KES 60</td><td class="r">KES 50</td><td class="r neg">▼ KES 10</td></tr><tr><td><b>kg per acre</b></td><td class="r">17,000</td><td class="r">8,000</td><td class="r neg">▼ 9,000</td></tr></tbody></table></div><p class="sub">▲ green = better than previous cycle, ▼ red = worse. Spending going down counts as growth.</p></div><div class="panel"><h2>Cumulative growth</h2><p class="sub">Running income and spending across every cycle in order.</p><canvas class="chart" height="260" width="600"></canvas></div></section>
+  <section class="view active" id="view-settings"><div class="page-head"><h1>Farm profile, lock &amp; backup</h1></div><div class="panel"><h2>Farm details</h2><form class="form">
+    <label>Farm name<input name="name" value="Isinya Onion Venture" required=""></label>
+    <label>Location<input name="location" value="Isinya, Kajiado County"></label>
+    <label>Area (acres)<input name="area" type="number" step="0.01" min="0" value="1"></label>
+    <div class="btn-row"><button class="btn" type="submit">Save profile</button></div></form></div><div class="panel"><h2>App lock</h2>
+    <p class="sub">A passcode screen for the hosted URL. This is a privacy gate, not bank-grade security — the page's code is visible to anyone who opens dev tools. For real protection on Vercel, enable Vercel's own Password Protection (Pro plan) or add a service like Cloudflare Access in front of the URL.</p>
+    <p class="sub lock-state">Current state: <b id="lockState">passcode protected</b></p><div class="btn-row"><button class="btn">Set / change passcode</button><button class="btn ghost">Remove passcode</button><button class="btn ghost">Lock now</button></div></div><div class="panel"><h2>Publish to web (Vercel)</h2>
+    <p class="sub">Hosting this file on Vercel? "Publish" bakes today's records into a special <b>hosted copy</b> of the app (farm-ledger-hosted.html) that you upload to Vercel — first-time visitors then see your data, not the starter demo. Visitors' own edits stay in their browsers; re-publish whenever your records change and redeploy the new file. Your working copy here is untouched.</p>
+    <p class="sub">Current snapshot: <b>updated Dec 2, 2026</b></p><div class="btn-row"><button class="btn">⤓ Publish snapshot (hosted copy)</button></div></div><div class="panel"><h2>Backup &amp; restore</h2><p class="sub">All records live only in this browser. Export a backup file before switching devices or clearing browser data; import it on the other device to continue.</p><div class="btn-row"><button class="btn">⤓ Export backup (.json)</button><button class="btn ghost">⤒ Import backup</button></div><input type="file" id="importFile" accept=".json,application/json" style="display: none;"></div><div class="panel danger-zone"><h2>Danger zone</h2><p class="sub">Reset removes every cycle and entry in this browser and reloads the starter Isinya plan.</p><button class="btn danger">Reset all data</button></div></section>
+</main>
+<footer>
+  <div class="dw33py">Crafted with precision by <a href="https://dw33py.netlify.app" target="_blank" rel="noopener">Dw33pY</a></div>
+  <div>Farm Ledger — offline app · records stay in this browser · use Settings → Backup to move them</div>
+</footer>
+
+<div class="modal" id="modal"><div class="modal-box"></div></div>
+
+<script>
+/* ============================================================
+   FARM LEDGER — offline farm record & reporting app
+   Single self-contained file: HTML + CSS + JS. No CDN, no
+   network, no build step. Save this file anywhere (USB, phone,
+   laptop), open it in any modern browser, and it works.
+   Data lives in the browser's localStorage — use Backup to
+   export/import it as a small .json file when moving devices.
+   ------------------------------------------------------------ */
+const APP = {
+  name: "Farm Ledger",
+  version: "1.1",
+  storageKey: "farmledger.v1"
+};
+
+/* ====== QUICK SETTINGS — edit these, don't touch below ====== */
+const SETTINGS = {
+  currency: "KES",           // shown before amounts
+  theme: "light",             // "light" or "dark" default
+  kgLabel: "kg",             // unit label for harvest weights
+  defaultYieldTarget: 17000, // kg per acre target used in new cycles
+
+  /* URL gate for the hosted copy. Default passcode is "farm2026" — change it
+     in Settings → App Lock (in-app), or paste a new SHA-256 hash here to bake
+     one into the file itself. sha256("your-passcode") gives you the hash.
+     NOTE: this is a privacy screen, not real security — see guide. */
+  passcodeHash: "4c2b52ccf2119ad0d72ead9647c150335d4d04e2c978e8f8ef25acc0f9c1e456"
+};
+/* =========================================================== */
+
+/* ---------- tiny DOM helpers (keep the code short) ---------- */
+const $  = (s, p) => (p || document).querySelector(s);
+const $$ = (s, p) => [...(p || document).querySelectorAll(s)];
+const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => { n = Number(n) || 0; const neg = n < 0; n = Math.abs(n); const s = n.toLocaleString(undefined, { maximumFractionDigits: 0 }); return (neg ? "−" : "") + (SETTINGS.currency + " " + s); };
+const num  = n => (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+const uid  = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtDate = iso => { if (!iso) return "—"; const d = new Date(iso + "T00:00:00"); return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); };
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ============================================================
+   DATA MODEL
+   db = {
+     meta:{name, location, area, created}
+     cycles:[{id, name, crop, acres, start, end, status, target, notes,
+              seedlings, spacing}]}]
+     entries:[{id, cycleId, date, type: 'income'|'expense'|'harvest'|'activity',
+               category, desc, qty, unit, rate, amount}]
+   }
+   ============================================================ */
+let db = null;
+
+function seedDB() {
+  /* Pre-seeded with the Isinya 1-acre onion venture from the user's PPTX.
+     All numbers come from that plan: CapEx 753,480 / OpEx 445,000 per cycle /
+     market prices 50/60/80 / yields 8-20 t per acre. */
+  const c1 = "cyc_isinya_1", c2 = "cyc_isinya_2";
+  return {
+    meta: { name: "Isinya Onion Venture", location: "Isinya, Kajiado County", area: 1, created: today(), updated: today() },
+    cycles: [
+      { id: c1, name: "Cycle 1 · Aug–Nov (baseline price)", crop: "Onions (F1 hybrid)", acres: 1, start: "2025-08-01", end: "2025-11-30", status: "completed", target: 17000, notes: "First production cycle. 5-month growing season, drip irrigation." },
+      { id: c2, name: "Cycle 2 · Apr–Jul (conservative price)", crop: "Onions (F1 hybrid)", acres: 1, start: "2026-04-01", end: "2026-07-30", status: "planned", target: 17000, notes: "Second annual cycle with crop rotation. Conservative 8 t/acre scenario @ KES 50." }
+    ],
+    entries: [
+      /* --- CapEx (setup, charged to Cycle 1) --- */
+      { id: uid(), cycleId: c1, date: "2025-07-20", type: "expense", category: "Drip irrigation system",   desc: "Full drip system, 1 acre", amount: 645350 },
+      { id: uid(), cycleId: c1, date: "2025-07-20", type: "expense", category: "Pump",                       desc: "Water pump (optional item)", amount: 25000 },
+      { id: uid(), cycleId: c1, date: "2025-07-21", type: "expense", category: "Tank",                       desc: "Storage tank (optional item)", amount: 70000 },
+      { id: uid(), cycleId: c1, date: "2025-07-21", type: "expense", category: "Soil sampling",              desc: "Nutrient & pH analysis", amount: 13130 },
+      /* --- Cycle 1 OpEx --- */
+      { id: uid(), cycleId: c1, date: "2025-08-02", type: "expense", category: "Seeds (F1 hybrid)",          desc: "Red Coach F1 / Malbec F1 / Neptune F1 / Red Passion F1", amount: 28000 },
+      { id: uid(), cycleId: c1, date: "2025-08-15", type: "expense", category: "Pest & disease control",      desc: "Thrips & moisture-driven fungal diseases", amount: 22000 },
+      { id: uid(), cycleId: c1, date: "2025-08-05", type: "expense", category: "Labor",                       desc: "Weeding, tending, harvesting (5-month cycle)", amount: 45000 },
+      { id: uid(), cycleId: c1, date: "2025-08-02", type: "expense", category: "Transport",                  desc: "Farm supervision, twice a week, full season", amount: 300000 },
+      { id: uid(), cycleId: c1, date: "2025-08-02", type: "expense", category: "Contingency",                 desc: "Tools, repairs, consultation buffer", amount: 50000 },
+      /* --- Cycle 1 harvest & income (mid-scenario: 17 t @ KES 60) --- */
+      { id: uid(), cycleId: c1, date: "2025-11-28", type: "harvest", category: "Harvest",                    desc: "Bulb onions sold to wholesaler", qty: 17000, unit: "kg", rate: 60, amount: 1020000 },
+      /* --- Activities log --- */
+      { id: uid(), cycleId: c1, date: "2025-08-01", type: "activity", category: "Transplanting",              desc: "Nursery seedlings transplanted, 80–85% germination achieved", amount: 0 },
+      { id: uid(), cycleId: c1, date: "2025-09-10", type: "activity", category: "IPM check",             desc: "Thrips scouting — below spray threshold", amount: 0 },
+      /* --- Cycle 2 projections (from the plan's conservative scenario, marked as planned) --- */
+      { id: uid(), cycleId: c2, date: "2026-04-03", type: "expense", category: "Seeds (F1 hybrid)",        desc: "PROJECTION — planned spend per business plan", amount: 28000 },
+      { id: uid(), cycleId: c2, date: "2026-04-15", type: "expense", category: "Pest & disease control",   desc: "PROJECTION — planned spend per business plan", amount: 22000 },
+      { id: uid(), cycleId: c2, date: "2026-04-05", type: "expense", category: "Labor",                     desc: "PROJECTION — planned spend per business plan", amount: 45000 },
+      { id: uid(), cycleId: c2, date: "2026-04-03", type: "expense", category: "Transport",                desc: "PROJECTION — planned spend per business plan", amount: 300000 },
+      { id: uid(), cycleId: c2, date: "2026-04-03", type: "expense", category: "Contingency",               desc: "PROJECTION — planned spend per business plan", amount: 50000 },
+      { id: uid(), cycleId: c2, date: "2026-07-28", type: "harvest", category: "Harvest",                  desc: "PROJECTION — conservative 8 t/acre @ KES 50", qty: 8000, unit: "kg", rate: 50, amount: 400000 }
+    ]
+  };
+}
+
+function load() {
+  /* Load order: (1) a snapshot the site owner published for Vercel hosting
+     (window.PUBLISHED_DB injected by "Publish to web" in Settings), which
+     is also what first-time visitors see; (2) this browser's own records,
+     which always win once you've worked locally; (3) the built-in starter. */
+  try {
+    const raw = localStorage.getItem(APP.storageKey);
+    if (raw) { db = JSON.parse(raw); return; }
+    if (window.PUBLISHED_DB && window.PUBLISHED_DB.cycles) { db = window.PUBLISHED_DB; return; }
+  } catch (e) {}
+  db = seedDB(); save();
+}
+function save() { try { db.meta.updated = today(); localStorage.setItem(APP.storageKey, JSON.stringify(db)); } catch (e) { toast("Could not save — storage full or blocked"); } }
+
+/* ---- session lock: keep a hash in localStorage so the passcode isn't
+        re-asked on every reload. Never stores the passcode itself. ---- */
+const GATE_KEY = APP.storageKey + ".unlocked";
+async function sha256hex(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function gateHash() { return (localStorage.getItem(APP.storageKey + ".passcode") || SETTINGS.passcodeHash); }
+async function gateOpen() {
+  if (localStorage.getItem(GATE_KEY) === "1") return true;   // already unlocked this browser
+  if (!gateHash() || gateHash() === "none") return true;      // no passcode set — open access
+  return false;
+}
+async function tryPasscode(pw) {
+  if (await sha256hex(pw) === gateHash()) { localStorage.setItem(GATE_KEY, "1"); return true; }
+  return false;
+}
+function lockApp() { localStorage.removeItem(GATE_KEY); location.reload(); }
+
+/* ============================================================
+   CHARTS — hand-drawn on <canvas>, no libraries, works offline.
+   Colors: edit the hex values below to re-theme every chart.
+   ============================================================ */
+const CHART_COLORS = {
+  income:   "#2f9e63",  // green bars/lines  (income)
+  expense:  "#d9822b",  // orange bars/lines (spending)
+  net:      "#4263eb",  // blue bars         (net profit)
+  grid:     "#e7e5e0",  // grid line colour
+  text:     "#5b5a56",  // axis label colour
+  donut:    ["#2f9e63", "#d9822b", "#4263eb", "#9c36b5", "#e8590c", "#74b816", "#0b7285", "#f76707", "#e64980", "#845ef7"]
+};
+
+function setupCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || cv.parentElement.clientWidth || 600;
+  cv.width = w * dpr; cv.height = cv.height * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: cv.height };
+}
+
+/* ---------- grouped bar chart: income / expense / net per cycle ---------- */
+function drawCycleBars(cv) {
+  const { ctx, w, h } = setupCanvas(cv);
+  const rows = db.cycles.map(c => ({ label: c.name.split("·")[0].trim() || c.name, sub: (c.name.split("·")[1] || "").trim().split("(")[0].trim(), start: c.start, t: cycleTotals(c) }));
+  if (!rows.length) return;
+  const pad = { l: 70, r: 10, t: 20, b: 50 };
+  const maxV = Math.max(1, ...rows.flatMap(r => [r.t.income, r.t.expense, Math.abs(r.t.profit)]));
+  const nice = niceCeil(maxV);
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  ctx.clearRect(0, 0, w, h);
+
+  /* horizontal gridlines + y-axis labels ("KES 1.2M" style) */
+  ctx.font = "11px system-ui, sans-serif";
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ih - (ih * i / 4);
+    ctx.strokeStyle = CHART_COLORS.grid; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "right"; ctx.fillText(SETTINGS.currency + " " + shortKES(nice * i / 4), pad.l - 6, y + 4);
+  }
+
+  const groupW = iw / rows.length;
+  const barW = Math.min(34, groupW / 3.6);
+  rows.forEach((r, i) => {
+    const cx = pad.l + groupW * i + groupW / 2;
+    const bars = [
+      { v: r.t.income,  c: CHART_COLORS.income },
+      { v: r.t.expense, c: CHART_COLORS.expense },
+      { v: Math.max(0, r.t.profit), c: CHART_COLORS.net }
+    ];
+    bars.forEach((b, j) => {
+      const bh = (b.v / nice) * ih;
+      const x = cx - (barW * 1.5) + j * barW;
+      ctx.fillStyle = b.c;
+      ctx.fillRect(x, pad.t + ih - bh, barW - 2, bh);
+      /* value label above each bar (hidden if the bar is too small to fit one) */
+      if (b.v > 0) {
+        ctx.fillStyle = b.c; ctx.textAlign = "center"; ctx.font = "10px system-ui, sans-serif";
+        ctx.fillText(shortKES(b.v), x + (barW - 2) / 2, pad.t + ih - bh - 4);
+        ctx.font = "11px system-ui, sans-serif";
+      }
+    });
+    /* two-line x-axis label: cycle name, then month range */
+    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "center"; ctx.font = "11px system-ui, sans-serif";
+    ctx.fillText(r.label, cx, h - 30);
+    ctx.fillStyle = "#8a887f";
+    ctx.fillText(monthRange(r.start, db.cycles[i].end), cx, h - 16);
+  });
+
+  /* legend */
+  const legend = [["Income", CHART_COLORS.income], ["Spending", CHART_COLORS.expense], ["Net profit", CHART_COLORS.net]];
+  let lx = pad.l;
+  legend.forEach(([l, c]) => {
+    ctx.fillStyle = c; ctx.fillRect(lx, 5, 10, 10);
+    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "left"; ctx.fillText(l, lx + 14, 14);
+    lx += ctx.measureText(l).width + 34;
+  });
+}
+
+/* "Aug–Nov '25" from two ISO dates (used under chart bars) */
+function monthRange(a, b) {
+  if (!a) return "";
+  const f = iso => { const d = new Date(iso + "T00:00:00"); return d.toLocaleDateString(undefined, { month: "short" }); };
+  const ya = new Date(a + "T00:00:00").getFullYear();
+  const yb = b ? new Date(b + "T00:00:00").getFullYear() : ya;
+  return f(a) + "–" + (b ? f(b) + " " : "") + "'" + String(ya).slice(2) + (yb !== ya ? "–'" + String(yb).slice(2) : "");
+}
+
+/* ---------- category donut: spending by category ---------- */
+function drawCategoryPie(cv, entries) {
+  const { ctx, w, h } = setupCanvas(cv);
+  const cats = {};
+  entries.filter(e => e.type === "expense").forEach(e => { const k = e.category || "Uncategorised"; cats[k] = (cats[k] || 0) + (Number(e.amount) || 0); });
+  const items = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  if (!items.length) { ctx.fillStyle = CHART_COLORS.text; ctx.font = "13px system-ui"; ctx.fillText("No expenses recorded yet.", 20, h / 2); return; }
+  const total = items.reduce((s, i) => s + i[1], 0);
+  const cx = Math.min(h / 2, 110) + 10, cy = h / 2, R = Math.min(h / 2, 110) - 12;  let a0 = -Math.PI / 2;
+  items.forEach((it, i) => {
+    const a1 = a0 + (it[1] / total) * Math.PI * 2;
+    ctx.fillStyle = CHART_COLORS.donut[i % CHART_COLORS.donut.length];
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath(); ctx.fill();
+    a0 = a1;
+  });
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  /* legend on the right: category — amount (share %) */
+  let ly = 18; const lx = cx + R + 24;
+  ctx.font = "11px system-ui, sans-serif";
+  items.slice(0, 10).forEach((it, i) => {
+    if (ly > h - 8) return;
+    ctx.fillStyle = CHART_COLORS.donut[i % CHART_COLORS.donut.length];
+    ctx.fillRect(lx, ly - 8, 10, 10);
+    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "left";
+    const label = it[0].length > 24 ? it[0].slice(0, 22) + "…" : it[0];
+    const share = Math.round(it[1] / total * 100);
+    ctx.fillText(`${label} — ${money(it[1])} (${share}%)`, lx + 14, ly + 1);
+    ly += 18;
+  });
+  /* total in the donut hole */
+  ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "center"; ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.fillText(shortKES(total), cx, cy - 2);
+  ctx.font = "10px system-ui, sans-serif";
+  ctx.fillText("total spend", cx, cy + 12);
+}
+
+/* ---------- cumulative line chart across cycles ---------- */
+function drawCumulative(cv, rows) {
+  const { ctx, w, h } = setupCanvas(cv);
+  const pad = { l: 70, r: 16, t: 20, b: 40 };
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  let ci = 0, ce = 0;
+  const pts = rows.map(r => { ci += r.t.income; ce += r.t.expense; return { ci, ce, label: r.c.name.split("·")[0].trim(), month: monthRange(r.c.start, r.c.end) }; });
+  const maxV = Math.max(1, ci, ce);
+  const nice = niceCeil(maxV);
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = "11px system-ui, sans-serif";
+  /* gridlines + y-axis labels with currency unit */
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ih - (ih * i / 4);
+    ctx.strokeStyle = CHART_COLORS.grid; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "right"; ctx.fillText(SETTINGS.currency + " " + shortKES(nice * i / 4), pad.l - 6, y + 4);
+  }
+  const X = i => pad.l + (rows.length === 1 ? iw / 2 : iw * i / (rows.length - 1));
+  const Y = v => pad.t + ih - (v / nice) * ih;
+  [["ci", CHART_COLORS.income, "Cumulative income"], ["ce", CHART_COLORS.expense, "Cumulative spending"]].forEach(([key, color]) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(X(i), Y(p[key])) : ctx.moveTo(X(i), Y(p[key])));
+    ctx.stroke();
+    pts.forEach((p, i) => {
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(i), Y(p[key]), 4, 0, Math.PI * 2); ctx.fill();
+      /* running-total label next to each point */
+      ctx.fillStyle = color; ctx.textAlign = "center"; ctx.font = "bold 10px system-ui, sans-serif";
+      const above = i === 0 || i === pts.length - 1 || X(i) < w / 2;
+      ctx.fillText(shortKES(p[key]), X(i), Y(p[key]) + (above ? -8 : 14));
+      ctx.font = "11px system-ui, sans-serif";
+    });
+  });
+  /* x-axis: cycle name + month range */
+  ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "center";
+  pts.forEach((p, i) => { ctx.fillText(p.label, X(i), h - 24); ctx.fillStyle = "#8a887f"; ctx.fillText(p.month, X(i), h - 10); ctx.fillStyle = CHART_COLORS.text; });
+  /* legend */
+  let lx = pad.l + 4;
+  [["Cumulative income", CHART_COLORS.income], ["Cumulative spending", CHART_COLORS.expense]].forEach(([l, c]) => {
+    ctx.fillStyle = c; ctx.fillRect(lx, 5, 10, 10);
+    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "left"; ctx.fillText(l, lx + 14, 14);
+    lx += ctx.measureText(l).width + 44;
+  });
+}
+
+/* helpers: round axis ceilings to tidy numbers; shorten big KES values */
+function niceCeil(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+function shortKES(v) {
+  v = Number(v) || 0;
+  if (v >= 1e6) return (v / 1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + "M";
+  if (v >= 1e3) return (v / 1e3).toFixed(v % 1e3 === 0 ? 0 : 1) + "k";
+  return String(Math.round(v));
+}
+
+/* ============================================================
+   UI SHELL + VIEWS — navigation, dashboard, cycle list,
+   ledger table, entry form, growth comparison, settings/backup.
+   ============================================================ */
+
+function toast(msg, ok) { const t = el("div", "toast" + (ok ? " ok" : ""), esc(msg)); document.body.append(t); setTimeout(() => t.classList.add("show"), 10); setTimeout(() => t.remove(), 3200); }
+
+/* ---------- routing ---------- */
+let currentView = "dashboard", currentCycle = null, editEntryId = null;
+
+function navigate(view, cycleId) {
+  currentView = view; if (cycleId !== undefined) currentCycle = cycleId;
+  render();
+  $$(".view").forEach(v => v.classList.remove("active"));
+  const target = $("#view-" + view);
+  if (target) { target.classList.add("active"); }
+  const page = $("#page-" + view); if (page) page.scrollIntoView({ block: "start" });
+}
+
+/* ---------- computed aggregates ---------- */
+function cycleEntries(c) { return db.entries.filter(e => e.cycleId === c.id); }
+function cycleTotals(c) {
+  const t = { income: 0, expense: 0, harvestKg: 0, capex: 0, count: 0 };
+  cycleEntries(c).forEach(e => {
+    t.count++;
+    if (e.type === "income")  t.income += Number(e.amount) || 0;
+    if (e.type === "expense") { t.expense += Number(e.amount) || 0; }
+    if (e.type === "harvest") { t.harvestKg += Number(e.qty) || 0; t.income += Number(e.amount) || 0; }
+  });
+  t.profit = t.income - t.expense;
+  t.roi = t.expense > 0 ? (t.profit / t.expense) * 100 : 0;
+  t.kgPerAcre = c.acres > 0 ? t.harvestKg / c.acres : 0;
+  t.avgRate = t.harvestKg > 0 ? t.income / t.harvestKg : 0;
+  return t;
+}
+function totalsAll() {
+  const t = { income: 0, expense: 0, harvestKg: 0 };
+  db.cycles.forEach(c => { const ct = cycleTotals(c); t.income += ct.income; t.expense += ct.expense; t.harvestKg += ct.harvestKg; });
+  t.profit = t.income - t.expense;
+  return t;
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard() {
+  const host = $("#view-dashboard"); host.innerHTML = "";
+  const T = totalsAll();
+
+  host.append(el("div", "page-head", `<h1>Dashboard</h1><p class="sub">${esc(db.meta.name)} · ${esc(db.meta.location)} · ${num(db.meta.area)} acre${db.meta.area == 1 ? "" : "s"} · records updated ${db.meta.updated ? fmtDate(db.meta.updated) : "today"}</p>`));
+
+  /* export buttons — always one tap away */
+  const bar = el("div", "export-bar");
+  const bx = el("button", "btn", "⇩ Spreadsheet (.xlsx)"); bx.id = "btnExportXLSX"; bx.type = "button";
+  const bp = el("button", "btn alt", "⇩ PowerPoint (.pptx)"); bp.id = "btnExportPPTX"; bp.type = "button";
+  bar.append(bx, bp);
+  host.append(bar);
+
+  /* KPI cards */
+  const kpis = el("div", "kpi-grid");
+  const card = (label, value, cls) => { const c = el("div", "kpi" + (cls ? " " + cls : "")); c.append(el("div", "kpi-label", esc(label)), el("div", "kpi-value", value)); return c; };
+  kpis.append(
+    card("Total income", money(T.income), "pos"),
+    card("Total spending", money(T.expense), "neg"),
+    card("Net position", (T.profit >= 0 ? money(T.profit) : money(T.profit)), T.profit >= 0 ? "pos" : "neg"),
+    card("Harvest to date", num(T.harvestKg) + " " + SETTINGS.kgLabel)
+  );
+  host.append(kpis);
+
+  /* growth chart: income vs expense vs profit per cycle */
+  const wrap = el("div", "panel");
+  wrap.append(el("h2", null, "Growth across cycles"));
+  wrap.append(el("p", "sub", "Income, spending and net result for each production cycle. Green bars above the line mean growth over the previous cycle."));
+  const chart = el("canvas", "chart"); chart.height = 260; wrap.append(chart);
+  host.append(wrap);
+  requestAnimationFrame(() => drawCycleBars(chart));
+
+  /* cycle cards */
+  const grid = el("div", "cycle-grid");
+  db.cycles.forEach(c => {
+    const ct = cycleTotals(c);
+    const card2 = el("div", "card cycle-card");
+    card2.innerHTML = `
+      <div class="cycle-top"><h3>${esc(c.name)}</h3><span class="badge ${c.status}">${esc(c.status)}</span></div>
+      <div class="cycle-meta">${esc(c.crop)} · ${fmtDate(c.start)} → ${fmtDate(c.end || "")} · ${c.acres} ac</div>
+      <div class="cycle-nums">
+        <div><span>Income</span><b class="pos">${money(ct.income)}</b></div>
+        <div><span>Spending</span><b class="neg">${money(ct.expense)}</b></div>
+        <div><span>Net</span><b class="${ct.profit >= 0 ? "pos" : "neg"}">${money(ct.profit)}</b></div>
+      </div>
+      <div class="cycle-actions">
+        <button class="btn sm" data-open-cycle="${c.id}">Open ledger</button>
+        <button class="btn sm ghost" data-edit-cycle="${c.id}">Edit</button>
+      </div>`;
+    grid.append(card2);
+  });
+  host.append(grid);
+  const add = el("button", "btn wide", "+ Add a production cycle"); add.onclick = () => cycleModal(null); grid.append(add);
+}
+
+/* ---------- CYCLE LEDGER ---------- */
+function renderLedger() {
+  const host = $("#view-ledger"); host.innerHTML = "";
+  const c = db.cycles.find(x => x.id === currentCycle) || db.cycles[0];
+  if (!c) { host.append(el("p", null, "No cycles yet — add one first.")); return; }
+  currentCycle = c.id;
+  const ct = cycleTotals(c);
+  const list = cycleEntries(c).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  host.append(el("div", "page-head", `<h1>${esc(c.name)}</h1><p class="sub">${esc(c.crop)} · ${fmtDate(c.start)} → ${fmtDate(c.end || "open")} · target ${num(c.target)} kg · ${esc(c.status)}</p>`));
+
+  /* progress toward yield target */
+  const pct = c.target ? Math.min(100, (ct.harvestKg / c.target) * 100) : 0;
+  const prog = el("div", "panel");
+  prog.innerHTML = `<h2>Yield vs target</h2>
+    <div class="bar"><div class="bar-fill ${pct >= 100 ? "full" : ""}" style="width:${pct}%"></div></div>
+    <p class="sub">${num(ct.harvestKg)} kg harvested of ${num(c.target)} kg target · ${pct.toFixed(0)}%</p>`;
+  host.append(prog);
+
+  /* KPI strip */
+  const kpis = el("div", "kpi-grid sm");
+  [["Income", money(ct.income)], ["Spending", money(ct.expense)], ["Net", money(ct.profit)], ["Avg price/kg", ct.avgRate ? money(ct.avgRate) : "—"], ["kg/acre", ct.kgPerAcre ? num(ct.kgPerAcre) : "—"]].forEach(([l, v]) => {
+    const d = el("div", "kpi"); d.append(el("div", "kpi-label", esc(l)), el("div", "kpi-value", v)); kpis.append(d);
+  });
+  host.append(kpis);
+
+  /* entries table */
+  const panel = el("div", "panel");
+  const head = el("div", "panel-head");
+  head.append(el("h2", null, "Ledger entries"));
+  const addBtn = el("button", "btn sm", "+ New entry"); addBtn.onclick = () => entryModal(c.id, null);
+  head.append(addBtn); panel.append(head);
+
+  if (!list.length) { panel.append(el("p", "sub", "No entries yet — tap “+ New entry” to record income, spending, harvests or activities.")); }
+  else {
+    const tbl = el("table", "tbl");
+    tbl.innerHTML = `<thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Detail</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th><th></th></tr></thead>`;
+    const tb = el("tbody");
+    list.forEach(e => {
+      const tr = el("tr");
+      const typeCls = e.type === "income" || e.type === "harvest" ? "pos" : e.type === "expense" ? "neg" : "act";
+      tr.innerHTML = `
+        <td class="nowrap">${fmtDate(e.date)}</td>
+        <td><span class="badge ${typeCls}">${e.type}</span></td>
+        <td>${esc(e.category || "")}</td>
+        <td class="detail">${esc(e.desc || "")}</td>
+        <td class="r">${e.type === "harvest" ? num(e.qty) + " " + (e.unit || "kg") : ""}</td>
+        <td class="r">${e.type === "harvest" && e.rate ? money(e.rate) : ""}</td>
+        <td class="r"><b>${e.type === "expense" ? money(e.amount) : e.amount ? money(e.amount) : "—"}</b></td>
+        <td class="nowrap"><button class="icon" data-edit-entry="${e.id}" title="Edit entry">✎</button><button class="icon danger" data-del-entry="${e.id}" title="Delete entry">✕</button></td>`;
+      tb.append(tr);
+    });
+    tbl.append(tb); panel.append(el("div", "tbl-wrap", null)); panel.querySelector(".tbl-wrap").append(tbl);
+  }
+  host.append(panel);
+
+  /* category pie */
+  const wrap2 = el("div", "panel");
+  wrap2.append(el("h2", null, "Where the money went"));
+  const chart = el("canvas", "chart"); chart.height = 240; wrap2.append(chart);
+  host.append(wrap2);
+  requestAnimationFrame(() => drawCategoryPie(chart, cycleEntries(c)));
+}
+
+/* ---------- GROWTH / COMPARE ---------- */
+function renderGrowth() {
+  const host = $("#view-growth"); host.innerHTML = "";
+  host.append(el("div", "page-head", `<h1>Growth & comparison</h1><p class="sub">Cycle-on-cycle performance — every metric side by side with the change from the previous cycle.</p>`));
+
+  const done = db.cycles.filter(c => cycleEntries(c).some(e => e.type === "harvest" || e.amount));
+  if (done.length < 2) {
+    host.append(el("div", "panel", `<p>Record at least two cycles with entries to unlock the full comparison. Right now the app has ${done.length} cycle(s) with data.</p>`));
+  } else {
+    const rows = done.map(c => { const t = cycleTotals(c); return { c, t }; });
+    const tbl = el("table", "tbl compare");
+    tbl.innerHTML = `<thead><tr><th>Metric</th>${rows.map(r => `<th>${esc(r.c.name)}</th>`).join("")}<th>Change (latest vs prev)</th></tr></thead>`;
+    const tb = el("tbody");
+    const metric = (label, get, fmt, goodUp) => {
+      const vals = rows.map(r => get(r));
+      const delta = vals.length >= 2 ? vals[vals.length - 1] - vals[vals.length - 2] : 0;
+      const arrow = delta > 0 ? "▲" : delta < 0 ? "▼" : "—";
+      const good = delta === 0 ? "" : (goodUp ? delta > 0 : delta < 0) ? "pos" : "neg";
+      tb.append(el("tr", null, `<td><b>${esc(label)}</b></td>${vals.map(v => `<td class="r">${fmt(v)}</td>`).join("")}<td class="r ${good}">${arrow} ${delta === 0 ? "no change" : fmt(Math.abs(delta))}</td>`));
+    };
+    metric("Income", r => r.t.income, v => money(v), true);
+    metric("Spending", r => r.t.expense, v => money(v), false);
+    metric("Net profit", r => r.t.profit, v => money(v), true);
+    metric("Harvest (kg)", r => r.t.harvestKg, v => num(v), true);
+    metric("Avg price/kg", r => r.t.avgRate, v => money(v), true);
+    metric("kg per acre", r => r.t.kgPerAcre, v => num(v), true);
+    tbl.append(tb);
+    const wrap = el("div", "tbl-wrap"); wrap.append(tbl);
+    const panel = el("div", "panel");
+    panel.append(el("h2", null, "Cycle-on-cycle"), wrap, el("p", "sub", "▲ green = better than previous cycle, ▼ red = worse. Spending going down counts as growth."));
+    host.append(panel);
+
+    /* cumulative line chart */
+    const p = el("div", "panel");
+    p.append(el("h2", null, "Cumulative growth"));
+    p.append(el("p", "sub", "Running income and spending across every cycle in order."));
+    const chart = el("canvas", "chart"); chart.height = 260; p.append(chart);
+    host.append(p);
+    requestAnimationFrame(() => drawCumulative(chart, rows));
+  }
+}
+
+/* ---------- SETTINGS / BACKUP ---------- */
+function renderSettings() {
+  const host = $("#view-settings"); host.innerHTML = "";
+  host.append(el("div", "page-head", `<h1>Farm profile, lock &amp; backup</h1>`));
+
+  const p1 = el("div", "panel");
+  p1.innerHTML = `<h2>Farm details</h2>`;
+  const form = el("form", "form");
+  form.innerHTML = `
+    <label>Farm name<input name="name" value="${esc(db.meta.name)}" required></label>
+    <label>Location<input name="location" value="${esc(db.meta.location)}"></label>
+    <label>Area (acres)<input name="area" type="number" step="0.01" min="0" value="${esc(db.meta.area)}"></label>
+    <div class="btn-row"><button class="btn" type="submit">Save profile</button></div>`;
+  form.onsubmit = ev => { ev.preventDefault(); const f = new FormData(form); db.meta.name = f.get("name"); db.meta.location = f.get("location"); db.meta.area = Number(f.get("area")) || 1; save(); toast("Profile saved", true); render(); };
+  p1.append(form); host.append(p1);
+
+  /* ---- app lock (privacy screen for the hosted URL) ---- */
+  const p1b = el("div", "panel");
+  p1b.innerHTML = `<h2>App lock</h2>
+    <p class="sub">A passcode screen for the hosted URL. This is a privacy gate, not bank-grade security — the page's code is visible to anyone who opens dev tools. For real protection on Vercel, enable Vercel's own Password Protection (Pro plan) or add a service like Cloudflare Access in front of the URL.</p>
+    <p class="sub lock-state">Current state: <b id="lockState">checking…</b></p>`;
+  const lockRow = el("div", "btn-row");
+  const bSet = el("button", "btn", "Set / change passcode");
+  bSet.onclick = async () => {
+    const pw = prompt("Choose a passcode for the hosted app (letters + numbers):");
+    if (!pw) return;
+    if (pw.length < 4) { toast("Use at least 4 characters"); return; }
+    localStorage.setItem(APP.storageKey + ".passcode", await sha256hex(pw));
+    toast("Passcode set — visitors will be asked for it", true); render();
+  };
+  const bClear = el("button", "btn ghost", "Remove passcode");
+  bClear.onclick = () => { localStorage.removeItem(APP.storageKey + ".passcode"); localStorage.removeItem(GATE_KEY); toast("Passcode removed — open access"); render(); };
+  const bLock = el("button", "btn ghost", "Lock now");
+  bLock.onclick = () => { localStorage.removeItem(GATE_KEY); location.reload(); };
+  lockRow.append(bSet, bClear, bLock); p1b.append(lockRow);
+  host.append(p1b);
+
+  /* ---- publish snapshot for Vercel hosting ---- */
+  const p1c = el("div", "panel");
+  p1c.innerHTML = `<h2>Publish to web (Vercel)</h2>
+    <p class="sub">Hosting this file on Vercel? "Publish" bakes today's records into a special <b>hosted copy</b> of the app (farm-ledger-hosted.html) that you upload to Vercel — first-time visitors then see your data, not the starter demo. Visitors' own edits stay in their browsers; re-publish whenever your records change and redeploy the new file. Your working copy here is untouched.</p>
+    <p class="sub">Current snapshot: <b>${db.meta.updated ? "updated " + fmtDate(db.meta.updated) : "never"}</b></p>`;
+  const pubRow = el("div", "btn-row");
+  const bPub = el("button", "btn", "⤓ Publish snapshot (hosted copy)");
+  bPub.onclick = exportHostedCopy;
+  pubRow.append(bPub); p1c.append(pubRow);
+  host.append(p1c);
+
+  const p2 = el("div", "panel");
+  p2.innerHTML = `<h2>Backup & restore</h2><p class="sub">All records live only in this browser. Export a backup file before switching devices or clearing browser data; import it on the other device to continue.</p>`;
+  const row = el("div", "btn-row");
+  const bExp = el("button", "btn", "⤓ Export backup (.json)");
+  bExp.onclick = exportJSON;
+  const bImp = el("button", "btn ghost", "⤒ Import backup");
+  bImp.onclick = () => $("#importFile").click();
+  row.append(bExp, bImp); p2.append(row);
+  const file = el("input"); file.type = "file"; file.id = "importFile"; file.accept = ".json,application/json"; file.style.display = "none"; file.onchange = importJSON; p2.append(file);
+  host.append(p2);
+
+  const p3 = el("div", "panel danger-zone");
+  p3.innerHTML = `<h2>Danger zone</h2><p class="sub">Reset removes every cycle and entry in this browser and reloads the starter Isinya plan.</p>`;
+  const bRes = el("button", "btn danger", "Reset all data");
+  bRes.onclick = () => { if (confirm("Delete ALL data and restore the starter plan? This cannot be undone.")) { db = seedDB(); save(); toast("Data reset to starter plan", true); render(); } };
+  p3.append(bRes); host.append(p3);
+
+  /* reflect current lock state in the panel */
+  const st = $("#lockState");
+  if (st) st.textContent = (localStorage.getItem(APP.storageKey + ".passcode") || SETTINGS.passcodeHash !== "none" && SETTINGS.passcodeHash) ? "passcode protected" : "open access";
+}
+
+/* ---------- CYCLE MODAL ---------- */
+function cycleModal(id) {
+  const c = db.cycles.find(x => x.id === id) || { name: "", crop: "Onions (F1 hybrid)", acres: 1, start: today(), end: "", status: "planned", target: SETTINGS.defaultYieldTarget, notes: "" };
+  openModal(`
+    <h2>${id ? "Edit cycle" : "New production cycle"}</h2>
+    <form class="form" id="cycleForm">
+      <label>Cycle name<input name="name" value="${esc(c.name)}" required placeholder="e.g. Cycle 3 · Dec–Mar (peak price)"></label>
+      <label>Crop<input name="crop" value="${esc(c.crop)}" placeholder="e.g. Onions (Red Coach F1)"></label>
+      <div class="form-row">
+        <label>Start date<input type="date" name="start" value="${esc(c.start)}" required></label>
+        <label>End date<input type="date" name="end" value="${esc(c.end || "")}"></label>
+      </div>
+      <div class="form-row">
+        <label>Area (acres)<input type="number" step="0.01" min="0.01" name="acres" value="${esc(c.acres)}" required></label>
+        <label>Yield target (kg)<input type="number" min="0" name="target" value="${esc(c.target)}"></label>
+      </div>
+      <label>Status<select name="status">
+        ${["planned", "active", "completed", "abandoned"].map(s => `<option value="${s}" ${c.status === s ? "selected" : ""}>${s}</option>`).join("")}
+      </select></label>
+      <label>Notes<textarea name="notes" rows="2" placeholder="Anything worth remembering about this cycle">${esc(c.notes || "")}</textarea></label>
+      <div class="btn-row"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" type="submit">Save cycle</button></div>
+    </form>`);
+  $("#cycleForm").onsubmit = ev => {
+    ev.preventDefault(); const f = new FormData($("#cycleForm"));
+    const data = { name: f.get("name"), crop: f.get("crop"), start: f.get("start"), end: f.get("end"), acres: Number(f.get("acres")) || 1, target: Number(f.get("target")) || 0, status: f.get("status"), notes: f.get("notes") };
+    if (id) Object.assign(c, data); else db.cycles.push(Object.assign({ id: uid() }, data));
+    save(); closeModal(); toast("Cycle saved", true); render();
+  };
+}
+
+/* ---------- ENTRY MODAL (add / edit) ---------- */
+function entryModal(cycleId, entryId) {
+  const e = entryId ? db.entries.find(x => x.id === entryId) : { cycleId, date: today(), type: "expense", category: "", desc: "", qty: "", unit: "kg", rate: "", amount: "" };
+  const cats = ["Seeds (F1 hybrid)", "Pest & disease control", "Labor", "Transport", "Contingency", "Drip irrigation system", "Pump", "Tank", "Soil sampling", "Fertilizer", "Irrigation", "Selling / market", "Harvest", "Transplanting", "IPM check", "Other"];
+  openModal(`
+    <h2>${entryId ? "Edit entry" : "New entry"}</h2>
+    <form class="form" id="entryForm">
+      <div class="form-row">
+        <label>Date<input type="date" name="date" value="${esc(e.date)}" required></label>
+        <label>Entry type<select name="type" id="entryType">
+          <option value="expense" ${e.type === "expense" ? "selected" : ""}>Expense (money out)</option>
+          <option value="harvest" ${e.type === "harvest" ? "selected" : ""}>Harvest & sale (kg sold × price)</option>
+          <option value="income"  ${e.type === "income"  ? "selected" : ""}>Other income (money in)</option>
+          <option value="activity" ${e.type === "activity" ? "selected" : ""}>Activity / field note (no money)</option>
+        </select></label>
+      </div>
+      <label>Cycle<select name="cycleId">${db.cycles.map(c => `<option value="${c.id}" ${e.cycleId === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+      <label>Category<input name="category" list="catList" value="${esc(e.category)}" placeholder="e.g. Seeds (F1 hybrid)"><datalist id="catList">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+      <label>Detail / description<textarea name="desc" rows="2" placeholder="What exactly was this?">${esc(e.desc || "")}</textarea></label>
+      <div class="form-row qtyRow" id="qtyRow" style="${e.type === "harvest" ? "" : "display:none"}">
+        <label>Quantity (kg)<input type="number" min="0" name="qty" value="${e.qty || ""}"></label>
+        <label>Price per kg<input type="number" min="0" step="0.01" name="rate" value="${e.rate || ""}"></label>
+      </div>
+      <label class="amtRow" id="amtRow" style="${e.type === "activity" ? "display:none" : ""}">Amount (${esc(SETTINGS.currency)}) — auto-fills for harvests<input type="number" step="0.01" name="amount" value="${e.amount || ""}"></label>
+      <div class="btn-row"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn danger" id="delEntry" ${entryId ? "" : "hidden"}>Delete</button><button class="btn" type="submit">Save entry</button></div>
+    </form>`);
+  const form = $("#entryForm");
+  const typeSel = $("#entryType");
+  const auto = () => {
+    const t = typeSel.value;
+    $("#qtyRow").style.display = t === "harvest" ? "" : "none";
+    $("#amtRow").style.display = t === "activity" ? "none" : "";
+    const amt = form.amount; amt.readOnly = t === "harvest";
+  };
+  typeSel.onchange = auto;
+  const syncAmt = () => { const q = Number(form.qty.value) || 0, r = Number(form.rate.value) || 0; if (typeSel.value === "harvest") form.amount.value = q * r ? (q * r) : ""; };
+  form.qty.oninput = syncAmt; form.rate.oninput = syncAmt;
+  const del = $("#delEntry");
+  if (del) del.onclick = () => { if (confirm("Delete this entry permanently?")) { db.entries = db.entries.filter(x => x.id !== entryId); save(); closeModal(); toast("Entry deleted", true); render(); } };
+  form.onsubmit = ev => {
+    ev.preventDefault(); const f = new FormData(form);
+    const t = f.get("type");
+    const data = { cycleId: f.get("cycleId"), date: f.get("date"), type: t, category: f.get("category").trim(), desc: f.get("desc").trim(), qty: t === "harvest" ? (Number(f.get("qty")) || 0) : 0, unit: "kg", rate: t === "harvest" ? (Number(f.get("rate")) || 0) : 0, amount: t === "activity" ? 0 : (Number(f.get("amount")) || 0) };
+    if (entryId) Object.assign(e, data); else db.entries.push(Object.assign({ id: uid() }, data));
+    save(); closeModal(); toast(entryId ? "Entry updated" : "Entry added", true); render();
+  };
+}
+
+/* ---------- modal plumbing ---------- */
+function openModal(html) {
+  const m = $("#modal");
+  $(".modal-box", m).innerHTML = html;
+  m.classList.add("open");
+  $$("[data-close]", m).forEach(b => b.onclick = closeModal);
+}
+function closeModal() { $("#modal").classList.remove("open"); }
+$("#modal").addEventListener("click", ev => { if (ev.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeModal(); });
+
+/* ---------- backup import/export ---------- */
+function download(filename, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function exportJSON() {
+  download(`farm-ledger-backup-${today()}.json`, new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+  toast("Backup downloaded", true);
+}
+
+/* ---------- publish snapshot: baked copy for Vercel hosting ---------- */
+const SCRIPT_OPEN = "<" + "script id=\"gateDyn\">";   // split so the literal never terminates this script block
+const SCRIPT_CLOSE = "<" + "/script>";
+async function exportHostedCopy() {
+  try {
+    /* take the current page's HTML and inject today's records into a copy */
+    let html = "<!DOCTYPE html>" + document.documentElement.outerHTML;
+    const strip = new RegExp(SCRIPT_OPEN + "[\\s\\S]*?" + SCRIPT_CLOSE);
+    html = html.replace(strip, "");                     // remove any previously injected snapshot
+    const inject = SCRIPT_OPEN + "window.PUBLISHED_DB=" + JSON.stringify(db).replace(/<\//g, "<\\/") + ";" + SCRIPT_CLOSE;
+    /* insert before the LAST </body> — the first one appears inside this
+       function's own source text and must not be touched */
+    const last = html.lastIndexOf("</body>");
+    html = html.slice(0, last) + inject + "\n" + html.slice(last);
+    /* also drop any live toast the page happened to be showing */
+    html = html.replace(/<div class="toast[^"]*"[^>]*>[^<]*<\/div>/g, "");
+    /* bake the owner's CURRENT passcode (if changed in this browser) into the
+       copy, so the hosted URL asks visitors for the same passcode */
+    const effHash = localStorage.getItem(APP.storageKey + ".passcode");
+    if (effHash) html = html.replace(/passcodeHash: "[0-9a-f]*"/, 'passcodeHash: "' + effHash + '"');
+    download(`farm-ledger-hosted-${today()}.html`, new Blob([html], { type: "text/html" }));
+    toast("Hosted copy downloaded — upload this file to Vercel as index.html", true);
+  } catch (e) { console.error(e); toast("Publish failed: " + e.message); }
+}
+function importJSON(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      if (!obj.cycles || !obj.entries) throw new Error("bad");
+      if (!confirm("Replace current data with this backup?")) return;
+      db = obj; save(); toast("Backup restored", true); render();
+    } catch (e) { toast("That file is not a valid Farm Ledger backup"); }
+  };
+  r.readAsText(file); ev.target.value = "";
+}
+
+/* ---------- master render ---------- */
+function render() {
+  renderDashboard(); renderLedger(); renderGrowth(); renderSettings();
+  $$(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === currentView));
+}
+
+/* ---------- global click delegation ---------- */
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-open-cycle],[data-edit-cycle],[data-edit-entry],[data-del-entry]");
+  if (!t) return;
+  if (t.dataset.openCycle) navigate("ledger", t.dataset.openCycle);
+  if (t.dataset.editCycle) cycleModal(t.dataset.editCycle);
+  if (t.dataset.editEntry) entryModal(currentCycle, t.dataset.editEntry);
+  if (t.dataset.delEntry) { if (confirm("Delete this entry permanently?")) { db.entries = db.entries.filter(x => x.id !== t.dataset.delEntry); save(); toast("Entry deleted", true); render(); } }
+});
+
+/* ============================================================
+   APP GATE — passcode screen shown before the app loads.
+   Privacy screen only: it stops casual visitors, not someone
+   reading the page source. Real protection = Vercel Password
+   Protection or Cloudflare Access (see guide).
+   ============================================================ */
+function buildGate() {
+  const gate = el("div", "gate");
+  gate.innerHTML = `
+    <div class="gate-card">
+      <div class="gate-logo">β</div>
+      <h1>Farm Ledger</h1>
+      <p class="sub">This ledger is private. Enter the passcode to continue.</p>
+      <form id="gateForm" class="form">
+        <label>Passcode<input type="password" name="pw" autocomplete="current-password" autofocus required></label>
+        <button class="btn wide" type="submit">Unlock</button>
+      </form>
+      <p class="gate-hint sub">Solo operator? This is your app — the passcode is the one you set in Settings → App lock (default: farm2026).</p>
+    </div>`;
+  document.body.append(gate);
+  $("#gateForm").onsubmit = async ev => {
+    ev.preventDefault();
+    if (await tryPasscode($("#gateForm [name=pw]").value)) {
+      gate.remove(); boot();
+    } else {
+      toast("Wrong passcode — try again");
+      $("#gateForm [name=pw]").select();
+    }
+  };
+}
+
+/* ---------- boot: gate first (if set), then the app ---------- */
+async function boot() {
+  /* always open on the Dashboard — a published snapshot must not carry
+     over the publisher's last view (the baked HTML keeps its "active" class) */
+  $$(".view").forEach(v => v.classList.remove("active"));
+  const dash = $("#view-dashboard"); if (dash) dash.classList.add("active");
+  currentView = "dashboard";
+  load();
+  render();
+  /* refresh the lock-state line in Settings once the page is up */
+  const st = $("#lockState");
+  if (st) {
+    const hasLocal = !!localStorage.getItem(APP.storageKey + ".passcode");
+    const bakedIn = SETTINGS.passcodeHash && SETTINGS.passcodeHash !== "none";
+    st.textContent = (hasLocal || bakedIn) ? "passcode protected" : "open access";
+  }
+}
+
+/* ============================================================
+   XLSX EXPORT — a hand-rolled minimal OOXML writer.
+   Produces a real .xlsx (Open XML spreadsheet) in the browser
+   with zero libraries, zero network. Excel / Google Sheets /
+   LibreOffice / WPS all open it.
+   ============================================================ */
+
+function xml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function colLetter(i) { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+/* cell helpers ------------------------------------------------ */
+function xCell(v, style) {
+  /* v: number | string | Date(ISO). style: id into XLSX_STYLES below */
+  let t, val;
+  if (v instanceof Date) { t = "d"; val = v.toISOString().slice(0, 10); }
+  else if (typeof v === "number" && isFinite(v)) { t = "n"; val = v; }
+  else { t = "s"; val = String(v == null ? "" : v); }
+  return `<c r="${style && style.r}" s="${style && style.s != null ? style.s : 0}"${t === "n" ? `><v>${val}</v>` : t === "d" ? ` t="d"><v>${xml(val)}</v>` : ` t="s"><v>${xml(val)}</v>`}</c>`;
+}
+/* NOTE: shared strings avoided: inline strings keep it simple and every app reads them. */
+function xCellInline(v, style) {
+  const r = style && style.r, s = style && style.s != null ? style.s : 0;
+  if (typeof v === "number" && isFinite(v)) return `<c r="${r}" s="${s}"><v>${v}</v></c>`;
+  return `<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml(v == null ? "" : v)}</t></is></c>`;
+}
+
+/* styles: 0=normal 1=bold 2=money 3=head fill+bold+white 4=right money 5=totals bold money */
+const XLSX_STYLES = `
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+ <numFmts count="0"/>
+ <fonts count="3">
+  <font><sz val="11"/><name val="Calibri"/></font>
+  <font><b/><sz val="11"/><name val="Calibri"/></font>
+  <font><sz val="10"/><color rgb="FF5B5A56"/><name val="Calibri"/></font>
+ </fonts>
+ <fills count="4">
+  <fill><patternFill patternType="none"/></fill>
+  <fill><patternFill patternType="gray125"/></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FF3D6B4F"/></patternFill></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FFF0F4EF"/></patternFill></fill>
+ </fills>
+ <borders count="1">
+  <border><left/><right/><top/><bottom/><diagonal/></border>
+ </borders>
+ <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+ <cellXfs count="8">
+  <xf numFmtId="0"  fontId="0" fillId="0" borderId="0" xfId="0"/>
+  <xf numFmtId="0"  fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+  <xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+  <xf numFmtId="0"  fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+  <xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+  <xf numFmtId="44" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>
+  <xf numFmtId="0"  fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/>
+  <xf numFmtId="0"  fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+ </cellXfs>
+ <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+ <dxfs count="0"/>
+ <tableStyles count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"/>
+</styleSheet>`;
+
+/* Build one sheet's XML from rows: [ {v, s} ] ---------------- */
+function sheetRowsToXml(rows, widths) {
+  let body = "";
+  let maxCol = 1;
+  rows.forEach((row, ri) => {
+    const cells = row.map((cell, ci) => {
+      const c = typeof cell === "object" && cell !== null ? cell : { v: cell };
+      if (c.v === "" || c.v == null) return "";   // skip empty cells — Excel prefers sparse rows over empty inlineStr cells
+      return xCellInline(c.v, { r: colLetter(ci) + (ri + 1), s: c.s || 0 });
+    }).join("");
+    body += `<row r="${ri + 1}">${cells}</row>`;
+    maxCol = Math.max(maxCol, row.length);
+  });
+  /* element order is fixed by the OOXML schema: dimension → sheetViews → cols → sheetData */
+  const cols = widths ? `<cols>${widths.map((wd, i) => `<col min="${i + 1}" max="${i + 1}" width="${wd}" customWidth="1"/>`).join("")}</cols>` : "";
+  const dim = `<dimension ref="A1:${colLetter(maxCol - 1)}${Math.max(rows.length, 1)}"/>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${dim}<sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${body}</sheetData></worksheet>`;
+}
+
+/* ---------- ZIP (stored, no compression) + CRC32 ---------- */
+const CRC_TABLE = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
+function crc32(u8) { let c = -1; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+
+function makeZip(files) {
+  /* files: [{name, data:Uint8Array}] — stored (uncompressed) zip, valid everywhere */
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  files.forEach(f => {
+    const nameB = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true);   // local file header signature
+    lh.setUint16(4, 20, true);            // version needed
+    lh.setUint16(6, 0x0800, true);       // flags: UTF-8 names
+    lh.setUint16(8, 0, true);            // method: stored
+    lh.setUint16(10, 0, true); lh.setUint16(12, 0, true); // time/date
+    lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true);  // compressed size
+    lh.setUint32(22, data.length, true);  // uncompressed size (stored method: same value)
+    lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), nameB, data);
+    central.push({ nameB, crc, size: data.length, offset });
+    offset += 30 + nameB.length + data.length;
+  });
+  let centralSize = 0;
+  central.forEach(c => centralSize += 46 + c.nameB.length);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, central.length, true);
+  end.setUint16(10, central.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  central.forEach(c => {
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true);
+    ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, 0, true); ch.setUint16(14, 0, true);
+    ch.setUint32(16, c.crc, true); ch.setUint32(20, c.size, true); ch.setUint32(24, c.size, true);
+    ch.setUint16(28, c.nameB.length, true);
+    ch.setUint32(42, c.offset, true);
+    parts.push(new Uint8Array(ch.buffer), c.nameB);
+  });
+  parts.push(new Uint8Array(end.buffer));
+  return new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+/* ---------- build the workbook ---------- */
+function buildXLSX() {
+  const enc = new TextEncoder();
+  const H = v => ({ v, s: 3 });  // header cell
+  const B = v => ({ v, s: 1 });  // bold
+  const M = v => ({ v, s: 2 });  // money
+  const N = v => ({ v });        // normal
+
+  /* --- Sheet 1: Summary --- */
+  const T = totalsAll();
+  const summary = [
+    [B("FARM LEDGER — SUMMARY"), ""],
+    [N("Farm"), N(db.meta.name)],
+    [N("Location"), N(db.meta.location)],
+    [N("Area (acres)"), N(db.meta.area)],
+    [N("Generated"), N(today())],
+    [""],
+    [B("Metric"), B("Value")],
+    [N("Total income"), M(T.income)],
+    [N("Total spending"), M(T.expense)],
+    [N("Net position"), M(T.profit)],
+    [N("Total harvest (kg)"), N(T.harvestKg)],
+    [N("Cycles"), N(db.cycles.length)],
+    [""],
+    [B("CYCLE-BY-CYCLE")],
+    [H("Cycle"), H("Status"), H("Period"), H("Acres"), H("Income"), H("Spending"), H("Net"), H("Harvest kg"), H("Avg price/kg")],
+    ...db.cycles.map(c => { const t = cycleTotals(c); return [
+      N(c.name), N(c.status), N((c.start || "") + " → " + (c.end || "open")), N(c.acres),
+      M(t.income), M(t.expense), M(t.profit), N(t.harvestKg), t.avgRate ? M(t.avgRate) : N("")
+    ]; })
+  ];
+
+  /* --- Sheet 2: Ledger (every entry) --- */
+  const ledger = [
+    [H("Date"), H("Cycle"), H("Type"), H("Category"), H("Detail"), H("Qty"), H("Price/kg"), H("Amount")],
+    ...db.entries.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(e => {
+      const c = db.cycles.find(x => x.id === e.cycleId);
+      return [N(e.date || ""), N(c ? c.name : ""), N(e.type), N(e.category || ""), N(e.desc || ""),
+        e.type === "harvest" ? N(e.qty || 0) : N(""), e.type === "harvest" && e.rate ? M(e.rate) : N(""), e.amount ? M(e.amount) : N("")];
+    })
+  ];
+
+  /* --- Sheet 3: Growth comparison --- */
+  const rows = db.cycles.map(c => ({ c, t: cycleTotals(c) }));
+  const growth = [];
+  growth.push([B("Metric"), ...rows.map(r => B(r.c.name)), B("Change (latest vs prev)")]);
+  const addMetric = (label, get, fmt) => {
+    const vals = rows.map(r => get(r));
+    const delta = vals.length >= 2 ? vals[vals.length - 1] - vals[vals.length - 2] : 0;
+    growth.push([B(label), ...vals.map(v => N(fmt(v))), B(fmt(delta) + (delta > 0 ? " ▲" : delta < 0 ? " ▼" : ""))]);
+  };
+  const fmtM = v => SETTINGS.currency + " " + Math.round(v).toLocaleString();
+  const fmtN = v => Math.round(v).toLocaleString() + " kg";
+  addMetric("Income", r => r.t.income, fmtM);
+  addMetric("Spending", r => r.t.expense, fmtM);
+  addMetric("Net profit", r => r.t.profit, fmtM);
+  addMetric("Harvest", r => r.t.harvestKg, fmtN);
+  addMetric("Avg price/kg", r => r.t.avgRate, v => (v ? SETTINGS.currency + " " + v.toFixed(2) : "—"));
+  addMetric("kg per acre", r => r.t.kgPerAcre, v => (v ? Math.round(v).toLocaleString() + " kg" : "—"));
+
+  const sheets = [
+    { name: "Summary",  xml: sheetRowsToXml(summary,  [22, 16, 22, 10, 14, 14, 14, 12, 12]) },
+    { name: "Ledger",  xml: sheetRowsToXml(ledger,   [12, 30, 10, 22, 40, 10, 10, 14]) },
+    { name: "Growth",  xml: sheetRowsToXml(growth,   [22, ...rows.map(() => 20), 20]) }
+  ];
+  const sheetFiles = sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(s.xml) }));
+
+  const files = [
+    { name: "[Content_Types].xml", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+ <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+ <Default Extension="xml" ContentType="application/xml"/>
+ <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+ <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+ ${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}
+</Types>`) },
+    { name: "_rels/.rels", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`) },
+    { name: "xl/workbook.xml", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+ <sheets>${sheets.map((s, i) => `<sheet name="${xml(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>
+</workbook>`) },
+    { name: "xl/_rels/workbook.xml.rels", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ ${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}
+ <Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`) },
+    { name: "xl/styles.xml", data: enc.encode(XLSX_STYLES) },
+    ...sheetFiles
+  ];
+  return makeZip(files);
+}
+
+function exportXLSX() {
+  try {
+    const blob = buildXLSX();
+    download(`farm-ledger-${today()}.xlsx`, blob);
+    toast("Spreadsheet downloaded", true);
+  } catch (e) { console.error(e); toast("Export failed: " + e.message); }
+}
+
+/* ============================================================
+   PPTX EXPORT — hand-rolled minimal OOXML presentation writer.
+   Produces a real .pptx (16:9) with a title slide, overview,
+   KPI slide, a bar-chart slide (drawn as native shapes), a
+   cycle-on-cycle growth table and a closing slide. Zero
+   libraries, zero network. PowerPoint / Google Slides /
+   LibreOffice Impress all open it.
+   ============================================================ */
+
+const PPT = {
+  W: 12192000,          // slide width  in EMU (16:9) — 13.33 in
+  H: 6858000,           // slide height in EMU — 7.5 in
+  colors: {
+    bg:     "F4F1EA",   // warm paper background
+    dark:   "2E3B2E",   // deep green-ink body text / title block
+    accent: "3D6B4F",   // farm green accent — change to re-theme
+    accent2: "D9822B",  // harvest orange accent
+    light:  "FFFFFF",
+    pos:    "2F9E63",
+    neg:    "D64545"
+  }
+};
+/* Standard Office theme (clrScheme/fontScheme/fmtScheme) — required by the
+   OOXML spec; every renderer looks for it. Extracted once, embedded verbatim. */
+const THEME_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?> <a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme"><a:themeElements><a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F497D"/></a:dk2><a:lt2><a:srgbClr val="EEECE1"/></a:lt2><a:accent1><a:srgbClr val="4F81BD"/></a:accent1><a:accent2><a:srgbClr val="C0504D"/></a:accent2><a:accent3><a:srgbClr val="9BBB59"/></a:accent3><a:accent4><a:srgbClr val="8064A2"/></a:accent4><a:accent5><a:srgbClr val="4BACC6"/></a:accent5><a:accent6><a:srgbClr val="F79646"/></a:accent6><a:hlink><a:srgbClr val="0000FF"/></a:hlink><a:folHlink><a:srgbClr val="800080"/></a:folHlink></a:clrScheme><a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="ＭＳ Ｐゴシック"/><a:font script="Hang" typeface="맑은 고딕"/><a:font script="Hans" typeface="宋体"/><a:font script="Hant" typeface="新細明體"/><a:font script="Arab" typeface="Times New Roman"/><a:font script="Hebr" typeface="Times New Roman"/><a:font script="Thai" typeface="Angsana New"/><a:font script="Ethi" typeface="Nyala"/><a:font script="Beng" typeface="Vrinda"/><a:font script="Gujr" typeface="Shruti"/><a:font script="Khmr" typeface="MoolBoran"/><a:font script="Knda" typeface="Tunga"/><a:font script="Guru" typeface="Raavi"/><a:font script="Cans" typeface="Euphemia"/><a:font script="Cher" typeface="Plantagenet Cherokee"/><a:font script="Yiii" typeface="Microsoft Yi Baiti"/><a:font script="Tibt" typeface="Microsoft Himalaya"/><a:font script="Thaa" typeface="MV Boli"/><a:font script="Deva" typeface="Mangal"/><a:font script="Telu" typeface="Gautami"/><a:font script="Taml" typeface="Latha"/><a:font script="Syrc" typeface="Estrangelo Edessa"/><a:font script="Orya" typeface="Kalinga"/><a:font script="Mlym" typeface="Kartika"/><a:font script="Laoo" typeface="DokChampa"/><a:font script="Sinh" typeface="Iskoola Pota"/><a:font script="Mong" typeface="Mongolian Baiti"/><a:font script="Viet" typeface="Times New Roman"/><a:font script="Uigh" typeface="Microsoft Uighur"/><a:font script="Geor" typeface="Sylfaen"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="ＭＳ Ｐゴシック"/><a:font script="Hang" typeface="맑은 고딕"/><a:font script="Hans" typeface="宋体"/><a:font script="Hant" typeface="新細明體"/><a:font script="Arab" typeface="Arial"/><a:font script="Hebr" typeface="Arial"/><a:font script="Thai" typeface="Cordia New"/><a:font script="Ethi" typeface="Nyala"/><a:font script="Beng" typeface="Vrinda"/><a:font script="Gujr" typeface="Shruti"/><a:font script="Khmr" typeface="DaunPenh"/><a:font script="Knda" typeface="Tunga"/><a:font script="Guru" typeface="Raavi"/><a:font script="Cans" typeface="Euphemia"/><a:font script="Cher" typeface="Plantagenet Cherokee"/><a:font script="Yiii" typeface="Microsoft Yi Baiti"/><a:font script="Tibt" typeface="Microsoft Himalaya"/><a:font script="Thaa" typeface="MV Boli"/><a:font script="Deva" typeface="Mangal"/><a:font script="Telu" typeface="Gautami"/><a:font script="Taml" typeface="Latha"/><a:font script="Syrc" typeface="Estrangelo Edessa"/><a:font script="Orya" typeface="Kalinga"/><a:font script="Mlym" typeface="Kartika"/><a:font script="Laoo" typeface="DokChampa"/><a:font script="Sinh" typeface="Iskoola Pota"/><a:font script="Mong" typeface="Mongolian Baiti"/><a:font script="Viet" typeface="Arial"/><a:font script="Uigh" typeface="Microsoft Uighur"/><a:font script="Geor" typeface="Sylfaen"/></a:minorFont></a:fontScheme><a:fmtScheme name="Office"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:tint val="50000"/><a:satMod val="300000"/></a:schemeClr></a:gs><a:gs pos="35000"><a:schemeClr val="phClr"><a:tint val="37000"/><a:satMod val="300000"/></a:schemeClr></a:gs><a:gs pos="100000"><a:schemeClr val="phClr"><a:tint val="15000"/><a:satMod val="350000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="16200000" scaled="1"/></a:gradFill><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:tint val="100000"/><a:shade val="100000"/><a:satMod val="130000"/></a:schemeClr></a:gs><a:gs pos="100000"><a:schemeClr val="phClr"><a:tint val="50000"/><a:shade val="100000"/><a:satMod val="350000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="16200000" scaled="0"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"><a:shade val="95000"/><a:satMod val="105000"/></a:schemeClr></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="25400" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="38100" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst><a:outerShdw blurRad="40000" dist="20000" dir="5400000" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="38000"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad="40000" dist="23000" dir="5400000" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="35000"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad="40000" dist="23000" dir="5400000" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="35000"/></a:srgbClr></a:outerShdw></a:effectLst><a:scene3d><a:camera prst="orthographicFront"><a:rot lat="0" lon="0" rev="0"/></a:camera><a:lightRig rig="threePt" dir="t"><a:rot lat="0" lon="0" rev="1200000"/></a:lightRig></a:scene3d><a:sp3d><a:bevelT w="63500" h="25400"/></a:sp3d></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:tint val="40000"/><a:satMod val="350000"/></a:schemeClr></a:gs><a:gs pos="40000"><a:schemeClr val="phClr"><a:tint val="45000"/><a:shade val="99000"/><a:satMod val="350000"/></a:schemeClr></a:gs><a:gs pos="100000"><a:schemeClr val="phClr"><a:shade val="20000"/><a:satMod val="255000"/></a:schemeClr></a:gs></a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="-80000" r="50000" b="180000"/></a:path></a:gradFill><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:tint val="80000"/><a:satMod val="300000"/></a:schemeClr></a:gs><a:gs pos="100000"><a:schemeClr val="phClr"><a:shade val="30000"/><a:satMod val="200000"/></a:schemeClr></a:gs></a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults><a:spDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx="1"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="3"><a:schemeClr val="accent1"/></a:fillRef><a:effectRef idx="2"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></a:style></a:spDef><a:lnDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx="2"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="0"><a:schemeClr val="accent1"/></a:fillRef><a:effectRef idx="1"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="tx1"/></a:fontRef></a:style></a:lnDef></a:objectDefaults><a:extraClrSchemeLst/></a:theme>`;
+const emu = cm => Math.round(cm * 360000);        // centimetres → EMU
+const ptxt = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* ---------- shape builders (all coordinates in cm) ---------- */
+/* rounded rectangle helper — used for KPI cards and pills */
+function spRoundRect(x, y, w, h, fill, adj) {
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${pptId()}" name="rrect${pptId()}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+  <p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val ${adj == null ? 12000 : adj}"/></a:avLst></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`;
+}
+function spRect(x, y, w, h, fill) {
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${pptId()}" name="rect${pptId()}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+  <p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`;
+}
+function spText(x, y, w, h, runs, opts = {}) {
+  /* runs: [{t, size, b, color, font}] (one paragraph per run) or a single string */
+  const list = Array.isArray(runs) ? runs : [{ t: runs }];
+  const paras = list.map(r => `<a:p><a:pPr algn="${opts.align || "l"}"/><a:r><a:rPr lang="en" sz="${r.size || opts.size || 1600}"${(r.b || opts.b) ? ' b="1"' : ""}><a:solidFill><a:srgbClr val="${r.color || opts.color || PPT.colors.dark}"/></a:solidFill><a:latin typeface="${r.font || opts.font || "Georgia"}"/></a:rPr><a:t>${ptxt(r.t)}</a:t></a:r></a:p>`);
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${pptId()}" name="txt${pptId()}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>
+  <p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${opts.fill ? `<a:solidFill><a:srgbClr val="${opts.fill}"/></a:solidFill>` : "<a:noFill/>"}<a:ln><a:noFill/></a:ln></p:spPr>
+  <p:txBody><a:bodyPr wrap="square" anchor="${opts.anchor || "t"}"/><a:lstStyle/>${paras.join("")}</p:txBody></p:sp>`;
+}
+let _pptId = 100; function pptId() { return _pptId++; }
+
+/* ---------- slide assembly ---------- */
+function pptSlide(content, dark) {
+  const bg = dark ? PPT.colors.dark : PPT.colors.bg;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+ <p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill></p:bgPr></p:bg><p:spTree>
+  ${content}
+ </p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+}
+
+function buildPPTX() {
+  const enc = new TextEncoder();
+  const T = totalsAll();
+  const cycles = db.cycles.map(c => ({ c, t: cycleTotals(c) }));
+
+  /* ---- Slide 1: title (dark) ---- */
+  const s1 = pptSlide(
+    spRect(0, 6.5, 33.87, 12.5, PPT.colors.accent) +
+    spText(1.8, 2.0, 30, 3, `${db.meta.name} — Farm Performance Report`, { size: 4000, b: true, color: PPT.colors.light, font: "Georgia" }) +
+    spText(1.8, 5.4, 30, 1.5, `${db.meta.location} · ${db.meta.area} acre(s) · generated ${today()}`, { size: 1600, color: "C9D8C9", font: "Georgia" }) +
+    spText(1.8, 7.2, 28, 4, [
+      { t: `Income to date: ${money(T.income)}`, size: 2000, color: PPT.colors.light, b: true },
+      { t: `Spending to date: ${money(T.expense)}`, size: 2000, color: PPT.colors.light, b: true },
+      { t: `Net position: ${money(T.profit)}`, size: 2000, color: PPT.colors.accent2, b: true }
+    ]),
+    true
+  );
+
+  /* ---- Slide 2: KPI cards (rounded, with a thin accent underline) ---- */
+  const kpi = (x, label, value, color) =>
+    spRoundRect(x, 4.5, 7.0, 4.6, PPT.colors.light, 8000) +
+    spRoundRect(x + 0.4, 8.3, 6.2, 0.14, color, 50000) +
+    spText(x + 0.4, 4.9, 6.4, 1, label, { size: 1200, color: "6b7a6b", font: "Georgia" }) +
+    spText(x + 0.4, 6.0, 6.4, 2.4, value, { size: 1750, b: true, color, font: "Georgia" });
+  const s2 = pptSlide(
+    spText(1.8, 1.4, 30, 1.5, "Where the venture stands", { size: 3200, b: true, color: PPT.colors.dark }) +
+    spText(1.8, 2.9, 30, 1, "Totals across every production cycle recorded in Farm Ledger.", { size: 1400, color: "6b7a6b" }) +
+    kpi(1.8, "TOTAL INCOME", money(T.income), PPT.colors.pos) +
+    kpi(9.6, "TOTAL SPENDING", money(T.expense), PPT.colors.neg) +
+    kpi(17.4, "NET POSITION", money(T.profit), T.profit >= 0 ? PPT.colors.accent : PPT.colors.neg) +
+    kpi(25.2, "HARVEST TO DATE", num(T.harvestKg) + " kg", PPT.colors.accent2)
+  );
+
+  /* ---- Slide 3: bar chart with gridlines, y-axis labels and bar value labels ---- */
+  let s3body = spText(1.8, 1.4, 30, 1.5, "Growth across cycles", { size: 3200, b: true }) +
+    spText(1.8, 2.9, 30, 1, "Income, spending and net result for each production cycle. Amounts in " + SETTINGS.currency + ".", { size: 1400, color: "6b7a6b" });
+  if (cycles.length) {
+    const maxV = Math.max(1, ...cycles.flatMap(r => [r.t.income, r.t.expense, Math.abs(r.t.profit)]));
+    const nice = niceCeilPPT(maxV);
+    const baseY = 15.4, chartH = 9.6, chartL = 4.6, chartR = 29.6;
+    /* horizontal gridlines at 25% steps + y-axis amount labels */
+    for (let g = 0; g <= 4; g++) {
+      const gy = baseY - (chartH * g / 4);
+      s3body += spRect(chartL, gy, chartR - chartL, 0.03, "D8D4C8");
+      s3body += spText(0.6, gy - 0.35, 3.6, 0.8, shortKES(nice * g / 4), { size: 1000, align: "right", color: "8a887f" });
+    }
+    const groupW = (chartR - chartL - 1) / cycles.length, barW = Math.min(1.6, groupW / 3.6);
+    cycles.forEach((r, i) => {
+      const cx = chartL + 0.5 + groupW * i + groupW / 2;
+      [[r.t.income, PPT.colors.pos], [r.t.expense, "D9822B"], [Math.max(0, r.t.profit), PPT.colors.accent]].forEach(([v, col], j) => {
+        const bh = (v / nice) * chartH;
+        const bx = cx - barW * 1.5 + j * barW;
+        s3body += spRect(bx, baseY - bh, barW * 0.92, bh, col);
+        /* value label above the bar */
+        if (v > 0) s3body += spText(bx - 0.7, baseY - bh - 0.75, barW * 0.92 + 1.4, 0.7, shortKES(v), { size: 950, align: "ctr", color: col });
+      });
+      /* two-line x-axis label: cycle name + month range */
+      s3body += spText(cx - groupW / 2 + 0.1, baseY + 0.5, groupW - 0.2, 1.2, (r.c.name.split("·")[0].trim() || r.c.name), { size: 1100, align: "ctr", color: "556055" });
+      s3body += spText(cx - groupW / 2 + 0.1, baseY + 1.4, groupW - 0.2, 0.8, monthRange(r.c.start, r.c.end), { size: 950, align: "ctr", color: "8a887f" });
+    });
+    /* legend */
+    s3body += spRect(2.4, 3.8, 0.8, 0.5, PPT.colors.pos) + spText(3.3, 3.65, 2.2, 0.7, "Income", { size: 1100, color: "556055" }) +
+              spRect(6.4, 3.8, 0.8, 0.5, "D9822B") + spText(7.3, 3.65, 2.5, 0.7, "Spending", { size: 1100, color: "556055" }) +
+              spRect(10.9, 3.8, 0.8, 0.5, PPT.colors.accent) + spText(11.8, 3.65, 2, 0.7, "Net", { size: 1100, color: "556055" });
+  }
+  const s3 = pptSlide(s3body);
+
+  /* ---- Slide 4: growth comparison table ---- */
+  let s4body = spText(1.8, 1.4, 30, 1.5, "Cycle-on-cycle comparison", { size: 3200, b: true }) +
+    spText(1.8, 2.9, 30, 1, "Every metric compared with the previous cycle — the growth story at a glance.", { size: 1400, color: "6b7a6b" });
+  if (cycles.length >= 2) {
+    const cols = ["Metric", ...cycles.map(r => r.c.name.split("·")[0].trim()), "Change"];
+    const rowsData = [
+      ["Income", cycles.map(r => money(r.t.income)), true],
+      ["Spending", cycles.map(r => money(r.t.expense)), false],
+      ["Net profit", cycles.map(r => money(r.t.profit)), true],
+      ["Harvest (kg)", cycles.map(r => num(r.t.harvestKg)), true]
+    ];
+    const colW = [6.5, ...cycles.map(() => (24 - 6.5 - 7) / cycles.length), 7];
+    let y = 4.2;
+    /* header row */
+    let x = 2.2;
+    cols.forEach((cName, ci) => {
+      s4body += spRect(x, y, colW[ci] - 0.15, 1.4, PPT.colors.dark) +
+        spText(x + 0.15, y + 0.32, colW[ci] - 0.3, 0.9, cName, { size: 1100, b: true, color: PPT.colors.light, font: "Georgia" });
+      x += colW[ci];
+    });
+    y += 1.6;
+    rowsData.forEach(([label, vals]) => {
+      const last = vals.length >= 2 ? parseMoneyNum(vals[vals.length - 1]) - parseMoneyNum(vals[vals.length - 2]) : 0;
+      const arrow = last > 0 ? "▲ " : last < 0 ? "▼ " : "— ";
+      const chgColor = last === 0 ? "556055" : last > 0 ? PPT.colors.pos : PPT.colors.neg;
+      const rowVals = [...vals.map(v => String(v)), arrow + fmtDelta(last, label)];
+      x = 2.2;
+      [label, ...vals, arrow + fmtDelta(last, label)].forEach((v, ci) => {
+        const isChg = ci === cols.length - 1;
+        s4body += spRect(x, y, colW[ci] - 0.15, 1.3, ci % 2 ? "EDEAE1" : "F4F1EA") +
+          spText(x + 0.15, y + 0.3, colW[ci] - 0.3, 0.9, String(v), { size: 1150, b: ci === 0 || isChg, color: isChg ? chgColor : PPT.colors.dark, font: "Georgia" });
+        x += colW[ci];
+      });
+      y += 1.45;
+    });
+  } else {
+    s4body += spText(2.2, 5, 28, 3, "Add at least two cycles with entries to populate the comparison table.", { size: 1400, color: "6b7a6b" });
+  }
+  const s4 = pptSlide(s4body);
+
+  /* ---- Slide 5: closing (dark) with Dw33pY credit ---- */
+  const best = cycles.length ? cycles.reduce((a, b) => b.t.profit > a.t.profit ? b : a) : null;
+  const s5 = pptSlide(
+    spRect(0, 0, 0.8, 19.05, PPT.colors.accent) +
+    spText(2.2, 2.4, 29, 2.5, "The bottom line", { size: 3800, b: true, color: PPT.colors.light, font: "Georgia" }) +
+    spText(2.2, 5.6, 29, 5, [
+      { t: `Across ${cycles.length} recorded cycle${cycles.length === 1 ? "" : "s"}, this venture turned ${money(T.expense)} of spending into ${money(T.income)} of income.`, size: 1700, color: "D5E0D5" },
+      { t: best ? `Best cycle so far: ${best.c.name} with a net of ${money(best.t.profit)}.` : "", size: 1700, color: "D5E0D5" },
+      { t: T.profit >= 0 ? `Net position today: ${money(T.profit)} — the operation is growing.` : `Net position today: ${money(T.profit)} — the recovery plan starts with the next cycle.`, size: 1700, color: PPT.colors.accent2 }
+    ]) +
+    spRect(2.2, 15.4, 12, 0.05, "52655a") +
+    spText(2.2, 16.0, 29, 1, "Crafted with precision by Dw33pY · dw33py.netlify.app", { size: 1200, color: "8FA398", font: "Georgia" }),
+    true
+  );
+
+  /* ---------- package the .pptx ---------- */
+  const slides = [s1, s2, s3, s4, s5];
+  const layoutStub = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1"><p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+  /* full 9-level txStyles (title/body/other) — PowerPoint's repair mode is
+     triggered by decks whose master styles are incomplete */
+  const lvlStyle = (i, sz) => `<a:lvl${i}pPr marL="0" indent="0"><a:buNone/><a:defRPr sz="${sz}"/></a:lvl${i}pPr>`;
+  const master = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${PPT.colors.bg}"/></a:solidFill></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>${lvlStyle(1, 3200)}${lvlStyle(2, 2800)}${lvlStyle(3, 2400)}${lvlStyle(4, 2000)}${lvlStyle(5, 1800)}${lvlStyle(6, 1600)}${lvlStyle(7, 1500)}${lvlStyle(8, 1400)}${lvlStyle(9, 1300)}</p:titleStyle><p:bodyStyle>${lvlStyle(1, 1800)}${lvlStyle(2, 1700)}${lvlStyle(3, 1600)}${lvlStyle(4, 1500)}${lvlStyle(5, 1400)}${lvlStyle(6, 1300)}${lvlStyle(7, 1200)}${lvlStyle(8, 1100)}${lvlStyle(9, 1000)}</p:bodyStyle><p:otherStyle>${lvlStyle(1, 1800)}${lvlStyle(2, 1700)}${lvlStyle(3, 1600)}${lvlStyle(4, 1500)}${lvlStyle(5, 1400)}${lvlStyle(6, 1300)}${lvlStyle(7, 1200)}${lvlStyle(8, 1100)}${lvlStyle(9, 1000)}</p:otherStyle></p:txStyles></p:sldMaster>`;
+
+  const files = [
+    { name: "[Content_Types].xml", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+ <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+ <Default Extension="xml" ContentType="application/xml"/>
+ <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
+ <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
+ <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+ <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>
+ ${slides.map((s, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("")}
+ <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+ <Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>`) },
+    { name: "_rels/.rels", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
+ <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+ <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
+</Relationships>`) },
+    { name: "ppt/presentation.xml", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" saveSubsetFonts="1">
+ <p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>
+ <p:sldIdLst>${slides.map((s, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 2}"/>`).join("")}</p:sldIdLst>
+ <p:sldSz cx="${PPT.W}" cy="${PPT.H}"/><p:notesSz cx="${PPT.H}" cy="${PPT.W}"/><p:defaultTextStyle><a:defPPr><a:defRPr lang="en-US"/></a:defPPr></p:defaultTextStyle></p:presentation>`) },
+    { name: "ppt/_rels/presentation.xml.rels", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
+ ${slides.map((s, i) => `<Relationship Id="rId${i + 2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i + 1}.xml"/>`).join("")}
+</Relationships>`) },
+    { name: "ppt/slideMasters/slideMaster1.xml", data: enc.encode(master) },
+    { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+ <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
+</Relationships>`) },
+    { name: "ppt/theme/theme1.xml", data: enc.encode(THEME_XML) },
+    { name: "ppt/slideLayouts/slideLayout1.xml", data: enc.encode(layoutStub) },
+    { name: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
+</Relationships>`) },
+    ...slides.map((s, i) => ({ name: `ppt/slides/slide${i + 1}.xml`, data: enc.encode(s) })),
+    ...slides.map((s, i) => ({ name: `ppt/slides/_rels/slide${i + 1}.xml.rels`, data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`) })),
+    { name: "docProps/core.xml", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${ptxt(db.meta.name)} — Farm Performance Report</dc:title><dc:creator>Farm Ledger</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${today()}T00:00:00Z</dcterms:created></cp:coreProperties>`) },
+    { name: "docProps/app.xml", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Farm Ledger</Application><Slides>${slides.length}</Slides></Properties>`) }
+  ];
+  return makeZip(files);
+}
+
+/* helpers for the growth slide */
+function parseMoneyNum(s) { const m = String(s).replace(/[^\d.-]/g, ""); return Number(m) || 0; }
+function fmtDelta(d, label) {
+  const isKg = /kg/i.test(label);
+  const v = Math.abs(d);
+  return isKg ? num(v) + " kg" : money(v);
+}
+/* tidy axis ceiling + shortened amounts, same rules as the in-app charts */
+function niceCeilPPT(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+function shortKES(v) {
+  v = Number(v) || 0;
+  if (v >= 1e6) return (v / 1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + "M";
+  if (v >= 1e3) return (v / 1e3).toFixed(v % 1e3 === 0 ? 0 : 1) + "k";
+  return String(Math.round(v));
+}
+
+function exportPPTX() {
+  try {
+    download(`farm-report-${today()}.pptx`, buildPPTX());
+    toast("PowerPoint downloaded", true);
+  } catch (e) { console.error(e); toast("Export failed: " + e.message); }
+}
+
+
+/* ---------- boot: passcode gate first (if one is set), then the app ---------- */
+(async () => {
+  /* nav buttons */
+  $$(".nav-btn").forEach(b => b.onclick = () => navigate(b.dataset.view));
+  /* export buttons live on the dashboard, injected after render — delegated here */
+  document.addEventListener("click", ev => {
+    if (ev.target.id === "btnExportXLSX") exportXLSX();
+    if (ev.target.id === "btnExportPPTX") exportPPTX();
+  });
+  /* re-draw charts on resize so canvases stay crisp */
+  let _rz; window.addEventListener("resize", () => {
+    clearTimeout(_rz); _rz = setTimeout(() => render(), 200);
+  });
+  if (await gateOpen()) boot(); else buildGate();
+})();
+</script>
+
+
+<script id="gateDyn">window.PUBLISHED_DB={"meta":{"name":"Isinya Onion Venture","location":"Isinya, Kajiado County","area":1,"created":"2026-12-02","updated":"2026-12-02"},"cycles":[{"id":"cyc_isinya_1","name":"Cycle 1 · Aug–Nov (baseline price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2025-08-01","end":"2025-11-30","status":"completed","target":17000,"notes":"First production cycle. 5-month growing season, drip irrigation."},{"id":"cyc_isinya_2","name":"Cycle 2 · Apr–Jul (conservative price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2026-04-01","end":"2026-07-30","status":"planned","target":17000,"notes":"Second annual cycle with crop rotation. Conservative 8 t/acre scenario @ KES 50."}],"entries":[{"id":"mx639mkke7n01","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Drip irrigation system","desc":"Full drip system, 1 acre","amount":645350},{"id":"mx639mkk06goc","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Pump","desc":"Water pump (optional item)","amount":25000},{"id":"mx639mkkyrlx0","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Tank","desc":"Storage tank (optional item)","amount":70000},{"id":"mx639mkkvedp5","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Soil sampling","desc":"Nutrient & pH analysis","amount":13130},{"id":"mx639mkk4jztx","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Seeds (F1 hybrid)","desc":"Red Coach F1 / Malbec F1 / Neptune F1 / Red Passion F1","amount":28000},{"id":"mx639mkkxvm45","cycleId":"cyc_isinya_1","date":"2025-08-15","type":"expense","category":"Pest & disease control","desc":"Thrips & moisture-driven fungal diseases","amount":22000},{"id":"mx639mkkfwpbn","cycleId":"cyc_isinya_1","date":"2025-08-05","type":"expense","category":"Labor","desc":"Weeding, tending, harvesting (5-month cycle)","amount":45000},{"id":"mx639mkk84oer","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Transport","desc":"Farm supervision, twice a week, full season","amount":300000},{"id":"mx639mkkx0kea","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Contingency","desc":"Tools, repairs, consultation buffer","amount":50000},{"id":"mx639mkk93k04","cycleId":"cyc_isinya_1","date":"2025-11-28","type":"harvest","category":"Harvest","desc":"Bulb onions sold to wholesaler","qty":17000,"unit":"kg","rate":60,"amount":1020000},{"id":"mx639mkk4ms4w","cycleId":"cyc_isinya_1","date":"2025-08-01","type":"activity","category":"Transplanting","desc":"Nursery seedlings transplanted, 80–85% germination achieved","amount":0},{"id":"mx639mkkt4hyk","cycleId":"cyc_isinya_1","date":"2025-09-10","type":"activity","category":"IPM check","desc":"Thrips scouting — below spray threshold","amount":0},{"id":"mx639mkk9bwi4","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Seeds (F1 hybrid)","desc":"PROJECTION — planned spend per business plan","amount":28000},{"id":"mx639mkkmeeyk","cycleId":"cyc_isinya_2","date":"2026-04-15","type":"expense","category":"Pest & disease control","desc":"PROJECTION — planned spend per business plan","amount":22000},{"id":"mx639mkktoj2p","cycleId":"cyc_isinya_2","date":"2026-04-05","type":"expense","category":"Labor","desc":"PROJECTION — planned spend per business plan","amount":45000},{"id":"mx639mkktyjr2","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Transport","desc":"PROJECTION — planned spend per business plan","amount":300000},{"id":"mx639mkknllt0","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Contingency","desc":"PROJECTION — planned spend per business plan","amount":50000},{"id":"mx639mkk7v4o4","cycleId":"cyc_isinya_2","date":"2026-07-28","type":"harvest","category":"Harvest","desc":"PROJECTION — conservative 8 t/acre @ KES 50","qty":8000,"unit":"kg","rate":50,"amount":400000}]};</script>
+</body></html>
