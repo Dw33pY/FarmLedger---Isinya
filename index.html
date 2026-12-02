@@ -118,9 +118,23 @@ main { max-width: 1060px; margin: 0 auto; padding: 1.1rem .9rem 4rem; }
 .tbl th { text-align: left; font-family: "Segoe UI", system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 2px solid var(--line); padding: .45rem .5rem; white-space: nowrap; }
 .tbl td { border-bottom: 1px solid var(--line); padding: .5rem; vertical-align: top; }
 .tbl td.r, .tbl th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tbl td.detail { color: #4c5a50; font-size: .86rem; max-width: 340px; }
+.tbl td.detail { color: #37423a; font-size: .88rem; max-width: 340px; }
 .tbl .nowrap { white-space: nowrap; }
 .tbl tr:hover td { background: #faf8f2; }
+
+/* ---------- entry cards (phone layout for the ledger) ---------- */
+.entry-cards { display: flex; flex-direction: column; gap: .6rem; }
+.entry-card {
+  border: 1px solid var(--line); border-radius: 12px; padding: .7rem .8rem;
+  background: #fdfcf9; display: flex; flex-direction: column; gap: .32rem;
+}
+.entry-top { display: flex; align-items: center; gap: .5rem; }
+.entry-date { color: var(--ink); font-weight: 600; font-size: .86rem; }
+.entry-actions { margin-left: auto; display: flex; }
+.entry-cat { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; font-family: "Segoe UI", system-ui, sans-serif; }
+.entry-desc { color: #37423a; font-size: .92rem; line-height: 1.35; }
+.entry-nums { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: baseline; font-size: .86rem; color: #4c5a50; margin-top: .15rem; }
+.entry-amt { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* ---------- charts ---------- */
 canvas.chart { width: 100%; display: block; }
@@ -245,7 +259,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r">17,000 kg</td>
         <td class="r">KES 60</td>
         <td class="r"><b>KES 1,020,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk93k04" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk93k04" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z6vyro" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z6vyro" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Sep 10, 2025</td>
         <td><span class="badge act">activity</span></td>
         <td>IPM check</td>
@@ -253,7 +267,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>—</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkt4hyk" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkt4hyk" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zhnbfo" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zhnbfo" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 15, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Pest &amp; disease control</td>
@@ -261,7 +275,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 22,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkxvm45" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkxvm45" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zieyou" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zieyou" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 5, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Labor</td>
@@ -269,7 +283,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 45,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkfwpbn" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkfwpbn" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4ztuiua" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4ztuiua" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 2, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Seeds (F1 hybrid)</td>
@@ -277,7 +291,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 28,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk4jztx" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk4jztx" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zhi5og" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zhi5og" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 2, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Transport</td>
@@ -285,7 +299,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 300,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk84oer" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk84oer" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z3shsr" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z3shsr" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 2, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Contingency</td>
@@ -293,7 +307,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 50,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkx0kea" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkx0kea" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z8lwws" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z8lwws" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 1, 2025</td>
         <td><span class="badge act">activity</span></td>
         <td>Transplanting</td>
@@ -301,7 +315,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>—</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk4ms4w" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk4ms4w" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zcly0e" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zcly0e" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 21, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Tank</td>
@@ -309,7 +323,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 70,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkyrlx0" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkyrlx0" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zrmsy8" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zrmsy8" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 21, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Soil sampling</td>
@@ -317,7 +331,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 13,130</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkkvedp5" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkkvedp5" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z32uh1" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z32uh1" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 20, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Drip irrigation system</td>
@@ -325,7 +339,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 645,350</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkke7n01" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkke7n01" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zmgnpr" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zmgnpr" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 20, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Pump</td>
@@ -333,7 +347,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 25,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx639mkk06goc" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx639mkk06goc" title="Delete entry">✕</button></td></tr></tbody></table></div></div><div class="panel"><h2>Where the money went</h2><canvas class="chart" height="240" width="600"></canvas></div></section>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zupppt" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zupppt" title="Delete entry">✕</button></td></tr></tbody></table></div></div><div class="panel"><h2>Where the money went</h2><canvas class="chart" height="240" width="600"></canvas></div></section>
   <section class="view" id="view-growth"><div class="page-head"><h1>Growth &amp; comparison</h1><p class="sub">Cycle-on-cycle performance — every metric side by side with the change from the previous cycle.</p></div><div class="panel"><h2>Cycle-on-cycle</h2><div class="tbl-wrap"><table class="tbl compare"><thead><tr><th>Metric</th><th>Cycle 1 · Aug–Nov (baseline price)</th><th>Cycle 2 · Apr–Jul (conservative price)</th><th>Change (latest vs prev)</th></tr></thead><tbody><tr><td><b>Income</b></td><td class="r">KES 1,020,000</td><td class="r">KES 400,000</td><td class="r neg">▼ KES 620,000</td></tr><tr><td><b>Spending</b></td><td class="r">KES 1,198,480</td><td class="r">KES 445,000</td><td class="r pos">▼ KES 753,480</td></tr><tr><td><b>Net profit</b></td><td class="r">−KES 178,480</td><td class="r">−KES 45,000</td><td class="r pos">▲ KES 133,480</td></tr><tr><td><b>Harvest (kg)</b></td><td class="r">17,000</td><td class="r">8,000</td><td class="r neg">▼ 9,000</td></tr><tr><td><b>Avg price/kg</b></td><td class="r">KES 60</td><td class="r">KES 50</td><td class="r neg">▼ KES 10</td></tr><tr><td><b>kg per acre</b></td><td class="r">17,000</td><td class="r">8,000</td><td class="r neg">▼ 9,000</td></tr></tbody></table></div><p class="sub">▲ green = better than previous cycle, ▼ red = worse. Spending going down counts as growth.</p></div><div class="panel"><h2>Cumulative growth</h2><p class="sub">Running income and spending across every cycle in order.</p><canvas class="chart" height="260" width="600"></canvas></div></section>
   <section class="view active" id="view-settings"><div class="page-head"><h1>Farm profile, lock &amp; backup</h1></div><div class="panel"><h2>Farm details</h2><form class="form">
     <label>Farm name<input name="name" value="Isinya Onion Venture" required=""></label>
@@ -374,9 +388,10 @@ const SETTINGS = {
   kgLabel: "kg",             // unit label for harvest weights
   defaultYieldTarget: 17000, // kg per acre target used in new cycles
 
-  /* URL gate for the hosted copy. Default passcode is "farm2026" — change it
-     in Settings → App Lock (in-app), or paste a new SHA-256 hash here to bake
-     one into the file itself. sha256("your-passcode") gives you the hash.
+  /* URL gate for the hosted copy. Change it in Settings → App lock (in-app),
+     or paste a new SHA-256 hash here to bake one into the file itself —
+     sha256("your-passcode") gives you the hash. The default passcode is in
+     the guide that ships with this app.
      NOTE: this is a privacy screen, not real security — see guide. */
   passcodeHash: "4c2b52ccf2119ad0d72ead9647c150335d4d04e2c978e8f8ef25acc0f9c1e456"
 };
@@ -573,31 +588,51 @@ function drawCategoryPie(cv, entries) {
   const items = Object.entries(cats).sort((a, b) => b[1] - a[1]);
   if (!items.length) { ctx.fillStyle = CHART_COLORS.text; ctx.font = "13px system-ui"; ctx.fillText("No expenses recorded yet.", 20, h / 2); return; }
   const total = items.reduce((s, i) => s + i[1], 0);
-  const cx = Math.min(h / 2, 110) + 10, cy = h / 2, R = Math.min(h / 2, 110) - 12;  let a0 = -Math.PI / 2;
+  /* responsive layout: wide canvas -> donut left, legend right (full labels);
+     narrow canvas (phone) -> donut centered on top, legend wrapped below it.
+     The legend column gets all the remaining width, so labels never clip. */
+  const wide = w >= 560;
+  const legendItems = items.slice(0, wide ? 12 : 10);
+  const rowH = 22;
+  const legendRows = legendItems.length;
+  const legendH = legendRows * rowH;
+  const donutR = wide ? Math.min(h / 2 - 14, 96) : Math.min(w / 2 - 40, 78);
+  const cx = wide ? donutR + 18 : w / 2;
+  const cy = wide ? h / 2 : donutR + 16;
+  let a0 = -Math.PI / 2;
   items.forEach((it, i) => {
     const a1 = a0 + (it[1] / total) * Math.PI * 2;
     ctx.fillStyle = CHART_COLORS.donut[i % CHART_COLORS.donut.length];
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, donutR, a0, a1); ctx.closePath(); ctx.fill();
     a0 = a1;
   });
   ctx.globalCompositeOperation = "destination-out";
-  ctx.beginPath(); ctx.arc(cx, cy, R * 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, donutR * 0.55, 0, Math.PI * 2); ctx.fill();
   ctx.globalCompositeOperation = "source-over";
-  /* legend on the right: category — amount (share %) */
-  let ly = 18; const lx = cx + R + 24;
-  ctx.font = "11px system-ui, sans-serif";
-  items.slice(0, 10).forEach((it, i) => {
-    if (ly > h - 8) return;
+
+  /* legend: two-column on wide canvases if the list is long, one column on phones */
+  const lx = wide ? cx + donutR + 26 : 12;
+  const legendW = w - lx - 8;
+  const twoCol = wide && legendW >= 430 && legendRows > 7;
+  const perCol = twoCol ? Math.ceil(legendRows / 2) : legendRows;
+  ctx.font = "12px system-ui, sans-serif";
+  legendItems.forEach((it, i) => {
+    const col = twoCol ? Math.floor(i / perCol) : 0;
+    const row = twoCol ? i % perCol : i;
+    const x = lx + col * (legendW / 2 + 8);
+    const y = (wide ? 18 : cy + donutR + 24) + row * rowH;
+    if (y > h - 6) return;
     ctx.fillStyle = CHART_COLORS.donut[i % CHART_COLORS.donut.length];
-    ctx.fillRect(lx, ly - 8, 10, 10);
-    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "left";
-    const label = it[0].length > 24 ? it[0].slice(0, 22) + "…" : it[0];
+    ctx.fillRect(x, y - 9, 12, 12);
+    ctx.fillStyle = "#3c463f"; ctx.textAlign = "left";
+    const maxChars = Math.max(10, Math.floor((legendW / (twoCol ? 2 : 1) - 26) / 6.5));
+    const label = it[0].length > maxChars ? it[0].slice(0, maxChars - 1) + "…" : it[0];
     const share = Math.round(it[1] / total * 100);
-    ctx.fillText(`${label} — ${money(it[1])} (${share}%)`, lx + 14, ly + 1);
-    ly += 18;
+    ctx.fillText(`${label} — ${money(it[1])} (${share}%)`, x + 16, y + 1);
   });
+
   /* total in the donut hole */
-  ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "center"; ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "center"; ctx.font = "bold 13px system-ui, sans-serif";
   ctx.fillText(shortKES(total), cx, cy - 2);
   ctx.font = "10px system-ui, sans-serif";
   ctx.fillText("total spend", cx, cy + 12);
@@ -793,6 +828,30 @@ function renderLedger() {
 
   if (!list.length) { panel.append(el("p", "sub", "No entries yet — tap “+ New entry” to record income, spending, harvests or activities.")); }
   else {
+    /* phone: a full-width card per entry (every field visible without
+       sideways scrolling); tablet/desktop: the classic table */
+    const narrow = window.matchMedia("(max-width: 640px)").matches;
+    if (narrow) {
+      const cards = el("div", "entry-cards");
+      list.forEach(e => {
+        const typeCls = e.type === "income" || e.type === "harvest" ? "pos" : e.type === "expense" ? "neg" : "act";
+        const card = el("div", "entry-card");
+        card.innerHTML = `
+          <div class="entry-top">
+            <span class="badge ${typeCls}">${e.type}</span>
+            <span class="entry-date">${fmtDate(e.date)}</span>
+            <span class="entry-actions"><button class="icon" data-edit-entry="${e.id}" title="Edit entry">✎</button><button class="icon danger" data-del-entry="${e.id}" title="Delete entry">✕</button></span>
+          </div>
+          <div class="entry-cat">${esc(e.category || "")}</div>
+          <div class="entry-desc">${esc(e.desc || "")}</div>
+          <div class="entry-nums">
+            ${e.type === "harvest" ? `<span>${num(e.qty)} ${e.unit || "kg"}</span><span>@ ${money(e.rate || 0)}/kg</span>` : ""}
+            <span class="entry-amt">${e.type === "expense" || e.amount ? money(e.amount) : "—"}</span>
+          </div>`;
+        cards.append(card);
+      });
+      panel.append(cards);
+    } else {
     const tbl = el("table", "tbl");
     tbl.innerHTML = `<thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Detail</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th><th></th></tr></thead>`;
     const tb = el("tbody");
@@ -811,6 +870,7 @@ function renderLedger() {
       tb.append(tr);
     });
     tbl.append(tb); panel.append(el("div", "tbl-wrap", null)); panel.querySelector(".tbl-wrap").append(tbl);
+    }
   }
   host.append(panel);
 
@@ -1107,7 +1167,6 @@ function buildGate() {
         <label>Passcode<input type="password" name="pw" autocomplete="current-password" autofocus required></label>
         <button class="btn wide" type="submit">Unlock</button>
       </form>
-      <p class="gate-hint sub">Solo operator? This is your app — the passcode is the one you set in Settings → App lock (default: farm2026).</p>
     </div>`;
   document.body.append(gate);
   $("#gateForm").onsubmit = async ev => {
@@ -1165,58 +1224,83 @@ function xCellInline(v, style) {
   return `<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml(v == null ? "" : v)}</t></is></c>`;
 }
 
-/* styles: 0=normal 1=bold 2=money 3=head fill+bold+white 4=right money 5=totals bold money */
+/* styles:
+   0 normal            1 bold              2 money            3 table head (fill+bold+white)
+   4 money (dup)        5 totals money      6 subtotal row     7 small grey
+   8 sheet title banner 9 section head     10 banded row      11 banded money
+   12 label bold banded 13 money total row  */
 const XLSX_STYLES = `
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
  <numFmts count="0"/>
- <fonts count="3">
+ <fonts count="5">
   <font><sz val="11"/><name val="Calibri"/></font>
   <font><b/><sz val="11"/><name val="Calibri"/></font>
   <font><sz val="10"/><color rgb="FF5B5A56"/><name val="Calibri"/></font>
+  <font><b/><sz val="15"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  <font><b/><sz val="11"/><color rgb="FF3D6B4F"/><name val="Calibri"/></font>
  </fonts>
- <fills count="4">
+ <fills count="6">
   <fill><patternFill patternType="none"/></fill>
   <fill><patternFill patternType="gray125"/></fill>
   <fill><patternFill patternType="solid"><fgColor rgb="FF3D6B4F"/></patternFill></fill>
   <fill><patternFill patternType="solid"><fgColor rgb="FFF0F4EF"/></patternFill></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FFE8F0EA"/></patternFill></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FFD9822B"/></patternFill></fill>
  </fills>
- <borders count="1">
+ <borders count="3">
   <border><left/><right/><top/><bottom/><diagonal/></border>
+  <border><left style="thin"><color rgb="FFE4E1D8"/></left><right style="thin"><color rgb="FFE4E1D8"/></right><top style="thin"><color rgb="FFE4E1D8"/></top><bottom style="thin"><color rgb="FFE4E1D8"/></bottom><diagonal/></border>
+  <border><bottom style="medium"><color rgb="FF3D6B4F"/></bottom><left/><right/><top/><diagonal/></border>
  </borders>
  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
- <cellXfs count="8">
+ <cellXfs count="14">
   <xf numFmtId="0"  fontId="0" fillId="0" borderId="0" xfId="0"/>
   <xf numFmtId="0"  fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
   <xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
-  <xf numFmtId="0"  fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+  <xf numFmtId="0"  fontId="1" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
   <xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
-  <xf numFmtId="44" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>
+  <xf numFmtId="44" fontId="1" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
   <xf numFmtId="0"  fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/>
   <xf numFmtId="0"  fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+  <xf numFmtId="0"  fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+  <xf numFmtId="0"  fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+  <xf numFmtId="0"  fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>
+  <xf numFmtId="44" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
+  <xf numFmtId="0"  fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+  <xf numFmtId="44" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
  </cellXfs>
  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
  <dxfs count="0"/>
  <tableStyles count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"/>
 </styleSheet>`;
 
-/* Build one sheet's XML from rows: [ {v, s} ] ---------------- */
-function sheetRowsToXml(rows, widths) {
+/* Build one sheet's XML from rows: [ {v, s} ]
+   opts: { band: from-row (banded zebra rows), freeze: "A2", merges: ["A1:I1"] } */
+function sheetRowsToXml(rows, widths, opts) {
+  opts = opts || {};
   let body = "";
   let maxCol = 1;
   rows.forEach((row, ri) => {
     const cells = row.map((cell, ci) => {
       const c = typeof cell === "object" && cell !== null ? cell : { v: cell };
       if (c.v === "" || c.v == null) return "";   // skip empty cells — Excel prefers sparse rows over empty inlineStr cells
-      return xCellInline(c.v, { r: colLetter(ci) + (ri + 1), s: c.s || 0 });
+      /* zebra banding below the header row */
+      let s = c.s != null ? c.s : 0;
+      if (opts.band && ri >= opts.band && s === 0) s = (ri % 2 === 0 ? 0 : 10);
+      if (opts.band && ri >= opts.band && s === 2) s = (ri % 2 === 0 ? 2 : 11);
+      return xCellInline(c.v, { r: colLetter(ci) + (ri + 1), s });
     }).join("");
     body += `<row r="${ri + 1}">${cells}</row>`;
     maxCol = Math.max(maxCol, row.length);
   });
-  /* element order is fixed by the OOXML schema: dimension → sheetViews → cols → sheetData */
+  /* element order is fixed by the OOXML schema: dimension → sheetViews → cols → sheetData → merges */
   const cols = widths ? `<cols>${widths.map((wd, i) => `<col min="${i + 1}" max="${i + 1}" width="${wd}" customWidth="1"/>`).join("")}</cols>` : "";
   const dim = `<dimension ref="A1:${colLetter(maxCol - 1)}${Math.max(rows.length, 1)}"/>`;
+  const freeze = opts.freeze ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${opts.freeze}" topLeftCell="A${opts.freeze + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${opts.freeze + 1}" sqref="A${opts.freeze + 1}"/></sheetView></sheetViews>` : `<sheetViews><sheetView workbookViewId="0"/></sheetViews>`;
+  const merges = (opts.merges || []).map(m => `<mergeCell ref="${m}"/>`).join("");
+  const mergeEl = merges ? `<mergeCells count="${(opts.merges || []).length}">${merges}</mergeCells>` : "";
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${dim}<sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${body}</sheetData></worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${dim}${freeze}<sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${body}</sheetData>${mergeEl}</worksheet>`;
 }
 
 /* ---------- ZIP (stored, no compression) + CRC32 ---------- */
@@ -1272,37 +1356,40 @@ function makeZip(files) {
 /* ---------- build the workbook ---------- */
 function buildXLSX() {
   const enc = new TextEncoder();
-  const H = v => ({ v, s: 3 });  // header cell
+  const H = v => ({ v, s: 3 });  // header cell (green fill, white bold)
   const B = v => ({ v, s: 1 });  // bold
   const M = v => ({ v, s: 2 });  // money
   const N = v => ({ v });        // normal
+  const TT = v => ({ v, s: 8 }); // sheet title banner (big white on green)
+  const SH = v => ({ v, s: 9 }); // section head (bold green text)
+  const nCols = arr => Math.max(...arr.map(r => r.length));
 
   /* --- Sheet 1: Summary --- */
   const T = totalsAll();
   const summary = [
-    [B("FARM LEDGER — SUMMARY"), ""],
-    [N("Farm"), N(db.meta.name)],
-    [N("Location"), N(db.meta.location)],
-    [N("Area (acres)"), N(db.meta.area)],
-    [N("Generated"), N(today())],
+    [TT(db.meta.name.toUpperCase() + " — FARM LEDGER")],
+    [N("Generated"), N(today()), N("Location"), N(db.meta.location)],
+    [N("Area (acres)"), N(db.meta.area), N("Cycles"), N(db.cycles.length)],
     [""],
-    [B("Metric"), B("Value")],
+    [SH("TOTALS")],
     [N("Total income"), M(T.income)],
     [N("Total spending"), M(T.expense)],
     [N("Net position"), M(T.profit)],
     [N("Total harvest (kg)"), N(T.harvestKg)],
-    [N("Cycles"), N(db.cycles.length)],
     [""],
-    [B("CYCLE-BY-CYCLE")],
+    [SH("CYCLE-BY-CYCLE")],
     [H("Cycle"), H("Status"), H("Period"), H("Acres"), H("Income"), H("Spending"), H("Net"), H("Harvest kg"), H("Avg price/kg")],
     ...db.cycles.map(c => { const t = cycleTotals(c); return [
       N(c.name), N(c.status), N((c.start || "") + " → " + (c.end || "open")), N(c.acres),
       M(t.income), M(t.expense), M(t.profit), N(t.harvestKg), t.avgRate ? M(t.avgRate) : N("")
     ]; })
   ];
+  const sumCols = nCols(summary);
+  const summaryOpts = { band: 11, merges: [`A1:${colLetter(sumCols - 1)}1`] };
 
   /* --- Sheet 2: Ledger (every entry) --- */
   const ledger = [
+    [TT("LEDGER — EVERY ENTRY")],
     [H("Date"), H("Cycle"), H("Type"), H("Category"), H("Detail"), H("Qty"), H("Price/kg"), H("Amount")],
     ...db.entries.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(e => {
       const c = db.cycles.find(x => x.id === e.cycleId);
@@ -1310,11 +1397,14 @@ function buildXLSX() {
         e.type === "harvest" ? N(e.qty || 0) : N(""), e.type === "harvest" && e.rate ? M(e.rate) : N(""), e.amount ? M(e.amount) : N("")];
     })
   ];
+  const ledCols = nCols(ledger);
+  const ledgerOpts = { band: 1, freeze: 1, merges: [`A1:${colLetter(ledCols - 1)}1`] };
 
   /* --- Sheet 3: Growth comparison --- */
   const rows = db.cycles.map(c => ({ c, t: cycleTotals(c) }));
   const growth = [];
-  growth.push([B("Metric"), ...rows.map(r => B(r.c.name)), B("Change (latest vs prev)")]);
+  growth.push([TT("GROWTH — CYCLE VS CYCLE")]);
+  growth.push([H("Metric"), ...rows.map(r => H(r.c.name)), H("Change (latest vs prev)")]);
   const addMetric = (label, get, fmt) => {
     const vals = rows.map(r => get(r));
     const delta = vals.length >= 2 ? vals[vals.length - 1] - vals[vals.length - 2] : 0;
@@ -1328,11 +1418,13 @@ function buildXLSX() {
   addMetric("Harvest", r => r.t.harvestKg, fmtN);
   addMetric("Avg price/kg", r => r.t.avgRate, v => (v ? SETTINGS.currency + " " + v.toFixed(2) : "—"));
   addMetric("kg per acre", r => r.t.kgPerAcre, v => (v ? Math.round(v).toLocaleString() + " kg" : "—"));
+  const growCols = nCols(growth);
+  const growthOpts = { band: 1, merges: [`A1:${colLetter(growCols - 1)}1`] };
 
   const sheets = [
-    { name: "Summary",  xml: sheetRowsToXml(summary,  [22, 16, 22, 10, 14, 14, 14, 12, 12]) },
-    { name: "Ledger",  xml: sheetRowsToXml(ledger,   [12, 30, 10, 22, 40, 10, 10, 14]) },
-    { name: "Growth",  xml: sheetRowsToXml(growth,   [22, ...rows.map(() => 20), 20]) }
+    { name: "Summary",  xml: sheetRowsToXml(summary,  [26, 26, 14, 26, 26, 16, 16, 12, 14], summaryOpts) },
+    { name: "Ledger",  xml: sheetRowsToXml(ledger,   [12, 30, 10, 22, 40, 10, 10, 14], ledgerOpts) },
+    { name: "Growth",  xml: sheetRowsToXml(growth,   [20, ...rows.map(() => 22), 24], growthOpts) }
   ];
   const sheetFiles = sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(s.xml) }));
 
@@ -1662,5 +1754,5 @@ function exportPPTX() {
 </script>
 
 
-<script id="gateDyn">window.PUBLISHED_DB={"meta":{"name":"Isinya Onion Venture","location":"Isinya, Kajiado County","area":1,"created":"2026-12-02","updated":"2026-12-02"},"cycles":[{"id":"cyc_isinya_1","name":"Cycle 1 · Aug–Nov (baseline price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2025-08-01","end":"2025-11-30","status":"completed","target":17000,"notes":"First production cycle. 5-month growing season, drip irrigation."},{"id":"cyc_isinya_2","name":"Cycle 2 · Apr–Jul (conservative price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2026-04-01","end":"2026-07-30","status":"planned","target":17000,"notes":"Second annual cycle with crop rotation. Conservative 8 t/acre scenario @ KES 50."}],"entries":[{"id":"mx639mkke7n01","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Drip irrigation system","desc":"Full drip system, 1 acre","amount":645350},{"id":"mx639mkk06goc","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Pump","desc":"Water pump (optional item)","amount":25000},{"id":"mx639mkkyrlx0","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Tank","desc":"Storage tank (optional item)","amount":70000},{"id":"mx639mkkvedp5","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Soil sampling","desc":"Nutrient & pH analysis","amount":13130},{"id":"mx639mkk4jztx","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Seeds (F1 hybrid)","desc":"Red Coach F1 / Malbec F1 / Neptune F1 / Red Passion F1","amount":28000},{"id":"mx639mkkxvm45","cycleId":"cyc_isinya_1","date":"2025-08-15","type":"expense","category":"Pest & disease control","desc":"Thrips & moisture-driven fungal diseases","amount":22000},{"id":"mx639mkkfwpbn","cycleId":"cyc_isinya_1","date":"2025-08-05","type":"expense","category":"Labor","desc":"Weeding, tending, harvesting (5-month cycle)","amount":45000},{"id":"mx639mkk84oer","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Transport","desc":"Farm supervision, twice a week, full season","amount":300000},{"id":"mx639mkkx0kea","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Contingency","desc":"Tools, repairs, consultation buffer","amount":50000},{"id":"mx639mkk93k04","cycleId":"cyc_isinya_1","date":"2025-11-28","type":"harvest","category":"Harvest","desc":"Bulb onions sold to wholesaler","qty":17000,"unit":"kg","rate":60,"amount":1020000},{"id":"mx639mkk4ms4w","cycleId":"cyc_isinya_1","date":"2025-08-01","type":"activity","category":"Transplanting","desc":"Nursery seedlings transplanted, 80–85% germination achieved","amount":0},{"id":"mx639mkkt4hyk","cycleId":"cyc_isinya_1","date":"2025-09-10","type":"activity","category":"IPM check","desc":"Thrips scouting — below spray threshold","amount":0},{"id":"mx639mkk9bwi4","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Seeds (F1 hybrid)","desc":"PROJECTION — planned spend per business plan","amount":28000},{"id":"mx639mkkmeeyk","cycleId":"cyc_isinya_2","date":"2026-04-15","type":"expense","category":"Pest & disease control","desc":"PROJECTION — planned spend per business plan","amount":22000},{"id":"mx639mkktoj2p","cycleId":"cyc_isinya_2","date":"2026-04-05","type":"expense","category":"Labor","desc":"PROJECTION — planned spend per business plan","amount":45000},{"id":"mx639mkktyjr2","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Transport","desc":"PROJECTION — planned spend per business plan","amount":300000},{"id":"mx639mkknllt0","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Contingency","desc":"PROJECTION — planned spend per business plan","amount":50000},{"id":"mx639mkk7v4o4","cycleId":"cyc_isinya_2","date":"2026-07-28","type":"harvest","category":"Harvest","desc":"PROJECTION — conservative 8 t/acre @ KES 50","qty":8000,"unit":"kg","rate":50,"amount":400000}]};</script>
+<script id="gateDyn">window.PUBLISHED_DB={"meta":{"name":"Isinya Onion Venture","location":"Isinya, Kajiado County","area":1,"created":"2026-12-02","updated":"2026-12-02"},"cycles":[{"id":"cyc_isinya_1","name":"Cycle 1 · Aug–Nov (baseline price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2025-08-01","end":"2025-11-30","status":"completed","target":17000,"notes":"First production cycle. 5-month growing season, drip irrigation."},{"id":"cyc_isinya_2","name":"Cycle 2 · Apr–Jul (conservative price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2026-04-01","end":"2026-07-30","status":"planned","target":17000,"notes":"Second annual cycle with crop rotation. Conservative 8 t/acre scenario @ KES 50."}],"entries":[{"id":"mx64ly4zmgnpr","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Drip irrigation system","desc":"Full drip system, 1 acre","amount":645350},{"id":"mx64ly4zupppt","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Pump","desc":"Water pump (optional item)","amount":25000},{"id":"mx64ly4zrmsy8","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Tank","desc":"Storage tank (optional item)","amount":70000},{"id":"mx64ly4z32uh1","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Soil sampling","desc":"Nutrient & pH analysis","amount":13130},{"id":"mx64ly4zhi5og","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Seeds (F1 hybrid)","desc":"Red Coach F1 / Malbec F1 / Neptune F1 / Red Passion F1","amount":28000},{"id":"mx64ly4zieyou","cycleId":"cyc_isinya_1","date":"2025-08-15","type":"expense","category":"Pest & disease control","desc":"Thrips & moisture-driven fungal diseases","amount":22000},{"id":"mx64ly4ztuiua","cycleId":"cyc_isinya_1","date":"2025-08-05","type":"expense","category":"Labor","desc":"Weeding, tending, harvesting (5-month cycle)","amount":45000},{"id":"mx64ly4z3shsr","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Transport","desc":"Farm supervision, twice a week, full season","amount":300000},{"id":"mx64ly4z8lwws","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Contingency","desc":"Tools, repairs, consultation buffer","amount":50000},{"id":"mx64ly4z6vyro","cycleId":"cyc_isinya_1","date":"2025-11-28","type":"harvest","category":"Harvest","desc":"Bulb onions sold to wholesaler","qty":17000,"unit":"kg","rate":60,"amount":1020000},{"id":"mx64ly4zcly0e","cycleId":"cyc_isinya_1","date":"2025-08-01","type":"activity","category":"Transplanting","desc":"Nursery seedlings transplanted, 80–85% germination achieved","amount":0},{"id":"mx64ly4zhnbfo","cycleId":"cyc_isinya_1","date":"2025-09-10","type":"activity","category":"IPM check","desc":"Thrips scouting — below spray threshold","amount":0},{"id":"mx64ly4ztqza2","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Seeds (F1 hybrid)","desc":"PROJECTION — planned spend per business plan","amount":28000},{"id":"mx64ly4zavgcz","cycleId":"cyc_isinya_2","date":"2026-04-15","type":"expense","category":"Pest & disease control","desc":"PROJECTION — planned spend per business plan","amount":22000},{"id":"mx64ly4ztcsil","cycleId":"cyc_isinya_2","date":"2026-04-05","type":"expense","category":"Labor","desc":"PROJECTION — planned spend per business plan","amount":45000},{"id":"mx64ly4z10iti","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Transport","desc":"PROJECTION — planned spend per business plan","amount":300000},{"id":"mx64ly4zri9ci","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Contingency","desc":"PROJECTION — planned spend per business plan","amount":50000},{"id":"mx64ly4zv0byl","cycleId":"cyc_isinya_2","date":"2026-07-28","type":"harvest","category":"Harvest","desc":"PROJECTION — conservative 8 t/acre @ KES 50","qty":8000,"unit":"kg","rate":50,"amount":400000}]};</script>
 </body></html>
