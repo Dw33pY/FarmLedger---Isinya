@@ -138,6 +138,8 @@ main { max-width: 1060px; margin: 0 auto; padding: 1.1rem .9rem 4rem; }
 
 /* ---------- charts ---------- */
 canvas.chart { width: 100%; display: block; }
+/* keep the pie canvas's drawn height (donut + legend) instead of the 150px default */
+canvas.chart.pie { height: auto; }
 
 /* ---------- progress bar ---------- */
 .bar { height: 12px; border-radius: 999px; background: #e9e6dc; overflow: hidden; margin: .5rem 0 .3rem; }
@@ -259,7 +261,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r">17,000 kg</td>
         <td class="r">KES 60</td>
         <td class="r"><b>KES 1,020,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z6vyro" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z6vyro" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4mrf2n" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4mrf2n" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Sep 10, 2025</td>
         <td><span class="badge act">activity</span></td>
         <td>IPM check</td>
@@ -267,7 +269,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>—</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zhnbfo" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zhnbfo" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4yy6p9" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4yy6p9" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 15, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Pest &amp; disease control</td>
@@ -275,7 +277,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 22,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zieyou" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zieyou" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4xkilu" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4xkilu" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 5, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Labor</td>
@@ -283,7 +285,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 45,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4ztuiua" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4ztuiua" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt47b496" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt47b496" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 2, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Seeds (F1 hybrid)</td>
@@ -291,7 +293,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 28,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zhi5og" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zhi5og" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt40wm7w" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt40wm7w" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 2, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Transport</td>
@@ -299,7 +301,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 300,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z3shsr" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z3shsr" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt46ur4h" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt46ur4h" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 2, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Contingency</td>
@@ -307,7 +309,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 50,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z8lwws" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z8lwws" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4t3ajf" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4t3ajf" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Aug 1, 2025</td>
         <td><span class="badge act">activity</span></td>
         <td>Transplanting</td>
@@ -315,7 +317,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>—</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zcly0e" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zcly0e" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4rz48g" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4rz48g" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 21, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Tank</td>
@@ -323,7 +325,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 70,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zrmsy8" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zrmsy8" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4d6csb" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4d6csb" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 21, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Soil sampling</td>
@@ -331,7 +333,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 13,130</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4z32uh1" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4z32uh1" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt495m3w" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt495m3w" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 20, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Drip irrigation system</td>
@@ -339,7 +341,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 645,350</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zmgnpr" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zmgnpr" title="Delete entry">✕</button></td></tr><tr>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4f6ve2" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4f6ve2" title="Delete entry">✕</button></td></tr><tr>
         <td class="nowrap">Jul 20, 2025</td>
         <td><span class="badge neg">expense</span></td>
         <td>Pump</td>
@@ -347,7 +349,7 @@ footer .dw33py a:hover { text-decoration: underline; }
         <td class="r"></td>
         <td class="r"></td>
         <td class="r"><b>KES 25,000</b></td>
-        <td class="nowrap"><button class="icon" data-edit-entry="mx64ly4zupppt" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx64ly4zupppt" title="Delete entry">✕</button></td></tr></tbody></table></div></div><div class="panel"><h2>Where the money went</h2><canvas class="chart" height="240" width="600"></canvas></div></section>
+        <td class="nowrap"><button class="icon" data-edit-entry="mx65zgt4l5nl1" title="Edit entry">✎</button><button class="icon danger" data-del-entry="mx65zgt4l5nl1" title="Delete entry">✕</button></td></tr></tbody></table></div></div><div class="panel"><h2>Where the money went</h2><canvas class="chart pie" height="260" width="600"></canvas></div></section>
   <section class="view" id="view-growth"><div class="page-head"><h1>Growth &amp; comparison</h1><p class="sub">Cycle-on-cycle performance — every metric side by side with the change from the previous cycle.</p></div><div class="panel"><h2>Cycle-on-cycle</h2><div class="tbl-wrap"><table class="tbl compare"><thead><tr><th>Metric</th><th>Cycle 1 · Aug–Nov (baseline price)</th><th>Cycle 2 · Apr–Jul (conservative price)</th><th>Change (latest vs prev)</th></tr></thead><tbody><tr><td><b>Income</b></td><td class="r">KES 1,020,000</td><td class="r">KES 400,000</td><td class="r neg">▼ KES 620,000</td></tr><tr><td><b>Spending</b></td><td class="r">KES 1,198,480</td><td class="r">KES 445,000</td><td class="r pos">▼ KES 753,480</td></tr><tr><td><b>Net profit</b></td><td class="r">−KES 178,480</td><td class="r">−KES 45,000</td><td class="r pos">▲ KES 133,480</td></tr><tr><td><b>Harvest (kg)</b></td><td class="r">17,000</td><td class="r">8,000</td><td class="r neg">▼ 9,000</td></tr><tr><td><b>Avg price/kg</b></td><td class="r">KES 60</td><td class="r">KES 50</td><td class="r neg">▼ KES 10</td></tr><tr><td><b>kg per acre</b></td><td class="r">17,000</td><td class="r">8,000</td><td class="r neg">▼ 9,000</td></tr></tbody></table></div><p class="sub">▲ green = better than previous cycle, ▼ red = worse. Spending going down counts as growth.</p></div><div class="panel"><h2>Cumulative growth</h2><p class="sub">Running income and spending across every cycle in order.</p><canvas class="chart" height="260" width="600"></canvas></div></section>
   <section class="view active" id="view-settings"><div class="page-head"><h1>Farm profile, lock &amp; backup</h1></div><div class="panel"><h2>Farm details</h2><form class="form">
     <label>Farm name<input name="name" value="Isinya Onion Venture" required=""></label>
@@ -508,10 +510,12 @@ const CHART_COLORS = {
 function setupCanvas(cv) {
   const dpr = window.devicePixelRatio || 1;
   const w = cv.clientWidth || cv.parentElement.clientWidth || 600;
-  cv.width = w * dpr; cv.height = cv.height * dpr;
+  const h = cv.height / (cv._dpr || 1) || 260;   // CSS-pixel height, tracked across redraws
+  cv._dpr = dpr;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   const ctx = cv.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w, h: cv.height };
+  return { ctx, w, h };
 }
 
 /* ---------- grouped bar chart: income / expense / net per cycle ---------- */
@@ -520,37 +524,46 @@ function drawCycleBars(cv) {
   const rows = db.cycles.map(c => ({ label: c.name.split("·")[0].trim() || c.name, sub: (c.name.split("·")[1] || "").trim().split("(")[0].trim(), start: c.start, t: cycleTotals(c) }));
   if (!rows.length) return;
   const pad = { l: 70, r: 10, t: 20, b: 50 };
+  /* net profit can be negative (a loss): scale the y axis to hold both the
+     tallest bar up and the deepest loss down, and draw losses below zero */
   const maxV = Math.max(1, ...rows.flatMap(r => [r.t.income, r.t.expense, Math.abs(r.t.profit)]));
   const nice = niceCeil(maxV);
-  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const hasLoss = rows.some(r => r.t.profit < 0);
+  const zeroPad = hasLoss ? 14 : 0;                 // room under the zero line
+  const ih = h - pad.t - pad.b - zeroPad;
+  const y0 = pad.t + ih;                           // the zero line
   ctx.clearRect(0, 0, w, h);
 
-  /* horizontal gridlines + y-axis labels ("KES 1.2M" style) */
+  /* horizontal gridlines + y-axis labels; below zero the labels go negative */
   ctx.font = "11px system-ui, sans-serif";
   for (let i = 0; i <= 4; i++) {
-    const y = pad.t + ih - (ih * i / 4);
-    ctx.strokeStyle = CHART_COLORS.grid; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "right"; ctx.fillText(SETTINGS.currency + " " + shortKES(nice * i / 4), pad.l - 6, y + 4);
+    const y = y0 - (ih * i / 4);
+    ctx.strokeStyle = i === 0 ? "#b8b5aa" : CHART_COLORS.grid;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    const val = hasLoss ? nice * (i - 2) * 2 : nice * i / 4;
+    ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "right";
+    ctx.fillText(SETTINGS.currency + " " + shortKES(val), pad.l - 6, y + 4);
   }
 
-  const groupW = iw / rows.length;
+  const groupW = (w - pad.l - pad.r) / rows.length;
   const barW = Math.min(34, groupW / 3.6);
   rows.forEach((r, i) => {
     const cx = pad.l + groupW * i + groupW / 2;
     const bars = [
       { v: r.t.income,  c: CHART_COLORS.income },
       { v: r.t.expense, c: CHART_COLORS.expense },
-      { v: Math.max(0, r.t.profit), c: CHART_COLORS.net }
+      { v: r.t.profit,  c: CHART_COLORS.net }
     ];
     bars.forEach((b, j) => {
-      const bh = (b.v / nice) * ih;
+      const bh = (Math.abs(b.v) / nice) * ih * (hasLoss ? 0.45 : 1);
       const x = cx - (barW * 1.5) + j * barW;
       ctx.fillStyle = b.c;
-      ctx.fillRect(x, pad.t + ih - bh, barW - 2, bh);
-      /* value label above each bar (hidden if the bar is too small to fit one) */
-      if (b.v > 0) {
+      /* positive value: bar grows up from the zero line; loss: down below it */
+      ctx.fillRect(x, b.v >= 0 ? y0 - bh : y0, barW - 2, bh);
+      if (b.v !== 0) {
         ctx.fillStyle = b.c; ctx.textAlign = "center"; ctx.font = "10px system-ui, sans-serif";
-        ctx.fillText(shortKES(b.v), x + (barW - 2) / 2, pad.t + ih - bh - 4);
+        const label = (b.v < 0 ? "−" : "") + shortKES(Math.abs(b.v));
+        ctx.fillText(label, x + (barW - 2) / 2, b.v >= 0 ? y0 - bh - 4 : y0 + bh + 11);
         ctx.font = "11px system-ui, sans-serif";
       }
     });
@@ -562,7 +575,7 @@ function drawCycleBars(cv) {
   });
 
   /* legend */
-  const legend = [["Income", CHART_COLORS.income], ["Spending", CHART_COLORS.expense], ["Net profit", CHART_COLORS.net]];
+  const legend = [["Income", CHART_COLORS.income], ["Spending", CHART_COLORS.expense], ["Net profit (loss)", CHART_COLORS.net]];
   let lx = pad.l;
   legend.forEach(([l, c]) => {
     ctx.fillStyle = c; ctx.fillRect(lx, 5, 10, 10);
@@ -595,10 +608,9 @@ function drawCategoryPie(cv, entries) {
   const legendItems = items.slice(0, wide ? 12 : 10);
   const rowH = 22;
   const legendRows = legendItems.length;
-  const legendH = legendRows * rowH;
   const donutR = wide ? Math.min(h / 2 - 14, 96) : Math.min(w / 2 - 40, 78);
   const cx = wide ? donutR + 18 : w / 2;
-  const cy = wide ? h / 2 : donutR + 16;
+  const cy = wide ? h / 2 : donutR + 20;
   let a0 = -Math.PI / 2;
   items.forEach((it, i) => {
     const a1 = a0 + (it[1] / total) * Math.PI * 2;
@@ -615,12 +627,39 @@ function drawCategoryPie(cv, entries) {
   const legendW = w - lx - 8;
   const twoCol = wide && legendW >= 430 && legendRows > 7;
   const perCol = twoCol ? Math.ceil(legendRows / 2) : legendRows;
+  const legendTop = wide ? 18 : cy + donutR + 24;
+  /* phones: if the wrapped legend would run past the canvas, shrink the donut
+     and push it up so both the full circle and every row stay visible */
+  let cyAdj = cy, RAdj = donutR, topAdj = legendTop;
+  if (!wide) {
+    const needed = legendTop + legendRows * rowH + 8;
+    const overflow = needed - h;
+    if (overflow > 0) {
+      const shift = Math.min(overflow, (donutR - 40) + 14);   // shrink radius, move up
+      RAdj = Math.max(40, donutR - Math.max(0, shift - 14));
+      cyAdj = Math.max(RAdj + 14, cy - (shift - (donutR - RAdj)));
+      topAdj = cyAdj + RAdj + 24;
+    }
+  }
+  if (RAdj !== donutR) {   // redraw the donut with the adjusted radius
+    ctx.clearRect(0, 0, w, h);
+    let a0r = -Math.PI / 2;
+    items.forEach((it, i) => {
+      const a1 = a0r + (it[1] / total) * Math.PI * 2;
+      ctx.fillStyle = CHART_COLORS.donut[i % CHART_COLORS.donut.length];
+      ctx.beginPath(); ctx.moveTo(cx, cyAdj); ctx.arc(cx, cyAdj, RAdj, a0r, a1); ctx.closePath(); ctx.fill();
+      a0r = a1;
+    });
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath(); ctx.arc(cx, cyAdj, RAdj * 0.55, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+  }
   ctx.font = "12px system-ui, sans-serif";
   legendItems.forEach((it, i) => {
     const col = twoCol ? Math.floor(i / perCol) : 0;
     const row = twoCol ? i % perCol : i;
     const x = lx + col * (legendW / 2 + 8);
-    const y = (wide ? 18 : cy + donutR + 24) + row * rowH;
+    const y = topAdj + row * rowH;
     if (y > h - 6) return;
     ctx.fillStyle = CHART_COLORS.donut[i % CHART_COLORS.donut.length];
     ctx.fillRect(x, y - 9, 12, 12);
@@ -633,9 +672,9 @@ function drawCategoryPie(cv, entries) {
 
   /* total in the donut hole */
   ctx.fillStyle = CHART_COLORS.text; ctx.textAlign = "center"; ctx.font = "bold 13px system-ui, sans-serif";
-  ctx.fillText(shortKES(total), cx, cy - 2);
+  ctx.fillText(shortKES(total), cx, cyAdj - 2);
   ctx.font = "10px system-ui, sans-serif";
-  ctx.fillText("total spend", cx, cy + 12);
+  ctx.fillText("total spend", cx, cyAdj + 12);
 }
 
 /* ---------- cumulative line chart across cycles ---------- */
@@ -874,10 +913,14 @@ function renderLedger() {
   }
   host.append(panel);
 
-  /* category pie */
+  /* category pie — canvas tall enough for donut + wrapped legend below
+     (phones: legend sits under the donut, so height is dynamic) */
   const wrap2 = el("div", "panel");
   wrap2.append(el("h2", null, "Where the money went"));
-  const chart = el("canvas", "chart"); chart.height = 240; wrap2.append(chart);
+  const chart = el("canvas", "chart pie");
+  const narrowPie = window.matchMedia("(max-width: 640px)").matches;
+  chart.height = narrowPie ? 340 : 260;   // narrow: donut + up to 8 legend rows below
+  wrap2.append(chart);
   host.append(wrap2);
   requestAnimationFrame(() => drawCategoryPie(chart, cycleEntries(c)));
 }
@@ -1754,5 +1797,5 @@ function exportPPTX() {
 </script>
 
 
-<script id="gateDyn">window.PUBLISHED_DB={"meta":{"name":"Isinya Onion Venture","location":"Isinya, Kajiado County","area":1,"created":"2026-12-02","updated":"2026-12-02"},"cycles":[{"id":"cyc_isinya_1","name":"Cycle 1 · Aug–Nov (baseline price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2025-08-01","end":"2025-11-30","status":"completed","target":17000,"notes":"First production cycle. 5-month growing season, drip irrigation."},{"id":"cyc_isinya_2","name":"Cycle 2 · Apr–Jul (conservative price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2026-04-01","end":"2026-07-30","status":"planned","target":17000,"notes":"Second annual cycle with crop rotation. Conservative 8 t/acre scenario @ KES 50."}],"entries":[{"id":"mx64ly4zmgnpr","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Drip irrigation system","desc":"Full drip system, 1 acre","amount":645350},{"id":"mx64ly4zupppt","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Pump","desc":"Water pump (optional item)","amount":25000},{"id":"mx64ly4zrmsy8","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Tank","desc":"Storage tank (optional item)","amount":70000},{"id":"mx64ly4z32uh1","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Soil sampling","desc":"Nutrient & pH analysis","amount":13130},{"id":"mx64ly4zhi5og","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Seeds (F1 hybrid)","desc":"Red Coach F1 / Malbec F1 / Neptune F1 / Red Passion F1","amount":28000},{"id":"mx64ly4zieyou","cycleId":"cyc_isinya_1","date":"2025-08-15","type":"expense","category":"Pest & disease control","desc":"Thrips & moisture-driven fungal diseases","amount":22000},{"id":"mx64ly4ztuiua","cycleId":"cyc_isinya_1","date":"2025-08-05","type":"expense","category":"Labor","desc":"Weeding, tending, harvesting (5-month cycle)","amount":45000},{"id":"mx64ly4z3shsr","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Transport","desc":"Farm supervision, twice a week, full season","amount":300000},{"id":"mx64ly4z8lwws","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Contingency","desc":"Tools, repairs, consultation buffer","amount":50000},{"id":"mx64ly4z6vyro","cycleId":"cyc_isinya_1","date":"2025-11-28","type":"harvest","category":"Harvest","desc":"Bulb onions sold to wholesaler","qty":17000,"unit":"kg","rate":60,"amount":1020000},{"id":"mx64ly4zcly0e","cycleId":"cyc_isinya_1","date":"2025-08-01","type":"activity","category":"Transplanting","desc":"Nursery seedlings transplanted, 80–85% germination achieved","amount":0},{"id":"mx64ly4zhnbfo","cycleId":"cyc_isinya_1","date":"2025-09-10","type":"activity","category":"IPM check","desc":"Thrips scouting — below spray threshold","amount":0},{"id":"mx64ly4ztqza2","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Seeds (F1 hybrid)","desc":"PROJECTION — planned spend per business plan","amount":28000},{"id":"mx64ly4zavgcz","cycleId":"cyc_isinya_2","date":"2026-04-15","type":"expense","category":"Pest & disease control","desc":"PROJECTION — planned spend per business plan","amount":22000},{"id":"mx64ly4ztcsil","cycleId":"cyc_isinya_2","date":"2026-04-05","type":"expense","category":"Labor","desc":"PROJECTION — planned spend per business plan","amount":45000},{"id":"mx64ly4z10iti","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Transport","desc":"PROJECTION — planned spend per business plan","amount":300000},{"id":"mx64ly4zri9ci","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Contingency","desc":"PROJECTION — planned spend per business plan","amount":50000},{"id":"mx64ly4zv0byl","cycleId":"cyc_isinya_2","date":"2026-07-28","type":"harvest","category":"Harvest","desc":"PROJECTION — conservative 8 t/acre @ KES 50","qty":8000,"unit":"kg","rate":50,"amount":400000}]};</script>
+<script id="gateDyn">window.PUBLISHED_DB={"meta":{"name":"Isinya Onion Venture","location":"Isinya, Kajiado County","area":1,"created":"2026-12-02","updated":"2026-12-02"},"cycles":[{"id":"cyc_isinya_1","name":"Cycle 1 · Aug–Nov (baseline price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2025-08-01","end":"2025-11-30","status":"completed","target":17000,"notes":"First production cycle. 5-month growing season, drip irrigation."},{"id":"cyc_isinya_2","name":"Cycle 2 · Apr–Jul (conservative price)","crop":"Onions (F1 hybrid)","acres":1,"start":"2026-04-01","end":"2026-07-30","status":"planned","target":17000,"notes":"Second annual cycle with crop rotation. Conservative 8 t/acre scenario @ KES 50."}],"entries":[{"id":"mx65zgt4f6ve2","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Drip irrigation system","desc":"Full drip system, 1 acre","amount":645350},{"id":"mx65zgt4l5nl1","cycleId":"cyc_isinya_1","date":"2025-07-20","type":"expense","category":"Pump","desc":"Water pump (optional item)","amount":25000},{"id":"mx65zgt4d6csb","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Tank","desc":"Storage tank (optional item)","amount":70000},{"id":"mx65zgt495m3w","cycleId":"cyc_isinya_1","date":"2025-07-21","type":"expense","category":"Soil sampling","desc":"Nutrient & pH analysis","amount":13130},{"id":"mx65zgt40wm7w","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Seeds (F1 hybrid)","desc":"Red Coach F1 / Malbec F1 / Neptune F1 / Red Passion F1","amount":28000},{"id":"mx65zgt4xkilu","cycleId":"cyc_isinya_1","date":"2025-08-15","type":"expense","category":"Pest & disease control","desc":"Thrips & moisture-driven fungal diseases","amount":22000},{"id":"mx65zgt47b496","cycleId":"cyc_isinya_1","date":"2025-08-05","type":"expense","category":"Labor","desc":"Weeding, tending, harvesting (5-month cycle)","amount":45000},{"id":"mx65zgt46ur4h","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Transport","desc":"Farm supervision, twice a week, full season","amount":300000},{"id":"mx65zgt4t3ajf","cycleId":"cyc_isinya_1","date":"2025-08-02","type":"expense","category":"Contingency","desc":"Tools, repairs, consultation buffer","amount":50000},{"id":"mx65zgt4mrf2n","cycleId":"cyc_isinya_1","date":"2025-11-28","type":"harvest","category":"Harvest","desc":"Bulb onions sold to wholesaler","qty":17000,"unit":"kg","rate":60,"amount":1020000},{"id":"mx65zgt4rz48g","cycleId":"cyc_isinya_1","date":"2025-08-01","type":"activity","category":"Transplanting","desc":"Nursery seedlings transplanted, 80–85% germination achieved","amount":0},{"id":"mx65zgt4yy6p9","cycleId":"cyc_isinya_1","date":"2025-09-10","type":"activity","category":"IPM check","desc":"Thrips scouting — below spray threshold","amount":0},{"id":"mx65zgt4dgf35","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Seeds (F1 hybrid)","desc":"PROJECTION — planned spend per business plan","amount":28000},{"id":"mx65zgt40b1yh","cycleId":"cyc_isinya_2","date":"2026-04-15","type":"expense","category":"Pest & disease control","desc":"PROJECTION — planned spend per business plan","amount":22000},{"id":"mx65zgt4ja8lc","cycleId":"cyc_isinya_2","date":"2026-04-05","type":"expense","category":"Labor","desc":"PROJECTION — planned spend per business plan","amount":45000},{"id":"mx65zgt46reyr","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Transport","desc":"PROJECTION — planned spend per business plan","amount":300000},{"id":"mx65zgt4q7op7","cycleId":"cyc_isinya_2","date":"2026-04-03","type":"expense","category":"Contingency","desc":"PROJECTION — planned spend per business plan","amount":50000},{"id":"mx65zgt46tr46","cycleId":"cyc_isinya_2","date":"2026-07-28","type":"harvest","category":"Harvest","desc":"PROJECTION — conservative 8 t/acre @ KES 50","qty":8000,"unit":"kg","rate":50,"amount":400000}]};</script>
 </body></html>
